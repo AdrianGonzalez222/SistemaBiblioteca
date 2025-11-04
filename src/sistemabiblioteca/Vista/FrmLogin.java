@@ -42,7 +42,7 @@ public class FrmLogin extends javax.swing.JFrame {
         // TODO add your handling code here:
         int respuesta = JOptionPane.showConfirmDialog(null,
                 "Desea salir del Programa?",
-                "Exit",
+                "Salir",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE
         );
