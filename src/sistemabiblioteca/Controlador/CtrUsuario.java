@@ -5,4 +5,6 @@ import sistemabiblioteca.Modelo.Usuario;
 
 public class CtrUsuario {
     
+    
+    
 }
