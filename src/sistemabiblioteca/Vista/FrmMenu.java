@@ -1,14 +1,16 @@
 package sistemabiblioteca.Vista;
 
-import javax.swing.JOptionPane;
+import sistemabiblioteca.Controlador.Validacion;
 import sistemabiblioteca.SistemaBiblioteca;
 
 public class FrmMenu extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmMenu.class.getName());
-
+    private final Validacion val;
+       
     public FrmMenu() {
         initComponents();
+        this.val = new Validacion();
     }
 
     @SuppressWarnings("unchecked")
@@ -40,16 +42,7 @@ public class FrmMenu extends javax.swing.JFrame {
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
         // TODO add your handling code here:
-        int respuesta = JOptionPane.showConfirmDialog(null,
-                "Desea salir del Programa?",
-                "Salir",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
-        );
-
-        if (respuesta == JOptionPane.YES_OPTION) {
-            System.exit(0);
-        }
+        val.salirApp();
     }//GEN-LAST:event_formWindowClosing
 
     public static void main(String args[]) {

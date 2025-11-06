@@ -2,13 +2,19 @@ package sistemabiblioteca.Vista;
 
 import javax.swing.JOptionPane;
 import sistemabiblioteca.SistemaBiblioteca;
+import sistemabiblioteca.Controlador.Validacion;
+import sistemabiblioteca.Controlador.CtrUsuario;
 
 public class FrmLogin extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmLogin.class.getName());
-
+    private final Validacion val;
+    private final CtrUsuario usu;
+    
     public FrmLogin() {
         initComponents();
+        this.val = new Validacion();
+        this.usu = new CtrUsuario();
     }
 
     @SuppressWarnings("unchecked")
@@ -101,21 +107,32 @@ public class FrmLogin extends javax.swing.JFrame {
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
         // TODO add your handling code here:
-        int respuesta = JOptionPane.showConfirmDialog(null,
-                "Desea salir del Programa?",
-                "Salir",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
-        );
-
-        if (respuesta == JOptionPane.YES_OPTION) {
-            System.exit(0);
-        }
+        val.salirApp();
     }//GEN-LAST:event_formWindowClosing
 
     private void btnIngresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIngresarActionPerformed
-        // TODO add your handling code here:
-        
+        // TODO add your handling code here:     
+        String username = txtUsername.getText().trim();
+        String password = new String(txtPassword.getPassword());
+        String msj = usu.login(username, password); 
+                                                
+        if (!msj.contains("ERROR")) {
+            logger.info("LOGIN EXITOSO ID USUARIO --> " + msj);
+            
+            // ABRIR MENU
+            FrmMenu menu = new FrmMenu(); 
+            menu.setVisible(true);           
+            this.dispose(); 
+            
+        } else {
+            logger.warning("LOGIN FALLIDO USUARIO --> " + username);
+            JOptionPane.showMessageDialog(
+                    this, 
+                    msj,
+                    "Error Login", 
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }//GEN-LAST:event_btnIngresarActionPerformed
 
     public static void main(String args[]) {
