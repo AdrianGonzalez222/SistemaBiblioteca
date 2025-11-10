@@ -53,20 +53,8 @@ public class FrmLogin extends javax.swing.JFrame {
         lblUsername.setForeground(new java.awt.Color(255, 255, 255));
         lblUsername.setText("Username:");
 
-        txtUsername.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyTyped(java.awt.event.KeyEvent evt) {
-                txtUsernameKeyTyped(evt);
-            }
-        });
-
         lblPassword.setForeground(new java.awt.Color(255, 255, 255));
         lblPassword.setText("Password:");
-
-        txtPassword.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyTyped(java.awt.event.KeyEvent evt) {
-                txtPasswordKeyTyped(evt);
-            }
-        });
 
         btnIngresar.setText("Ingresar");
         btnIngresar.addActionListener(new java.awt.event.ActionListener() {
@@ -167,16 +155,6 @@ public class FrmLogin extends javax.swing.JFrame {
             );
         }
     }//GEN-LAST:event_btnIngresarActionPerformed
-
-    private void txtUsernameKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtUsernameKeyTyped
-        // TODO add your handling code here:
-        val.quitarComillas(evt);
-    }//GEN-LAST:event_txtUsernameKeyTyped
-
-    private void txtPasswordKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtPasswordKeyTyped
-        // TODO add your handling code here:
-        val.quitarComillas(evt);
-    }//GEN-LAST:event_txtPasswordKeyTyped
 
     public static void main(String args[]) {
         /* Create and display the form */

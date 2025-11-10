@@ -22,6 +22,12 @@ public class CtrLibro {
             return msj;
         }
 
+        if (autor == null || autor.trim().isEmpty() || autor.trim().equalsIgnoreCase("Seleccione")) {
+            msj = "ERROR --> DEBE SELECCIONAR UN AUTOR VÁLIDO";
+            System.err.println(msj);
+            return msj;
+        }
+
         try {
             if (copiasStr == null || copiasStr.trim().isEmpty()) {
                 copias = 0;
@@ -85,6 +91,12 @@ public class CtrLibro {
 
         if (nombre == null || nombre.trim().isEmpty()) {
             msj = "ERROR --> EL NOMBRE DEL LIBRO NO PUEDE ESTAR VACIO";
+            System.err.println(msj);
+            return msj;
+        }
+
+        if (autor == null || autor.trim().isEmpty() || autor.trim().equalsIgnoreCase("Seleccione")) {
+            msj = "ERROR --> DEBE SELECCIONAR UN AUTOR VÁLIDO";
             System.err.println(msj);
             return msj;
         }

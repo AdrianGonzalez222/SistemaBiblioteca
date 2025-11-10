@@ -63,13 +63,6 @@ public class Validacion {
         });
     }
 
-    public void quitarComillas(KeyEvent e) {
-        char keyChar = e.getKeyChar();
-        if (keyChar == '"' || keyChar == '\'') {
-            e.consume();
-        }
-    }
-
     public void validarNumero(KeyEvent e) {
         char c = e.getKeyChar();
         if (!Character.isDigit(c)) {
@@ -85,6 +78,13 @@ public class Validacion {
             frame.setIconImage(image);
         } catch (Exception e) {
             System.err.println("ERROR AL CARGAR ICONO --> " + e.getMessage());
+        }
+    }
+
+    public void validarLongitud(KeyEvent e, int longitud) {
+        javax.swing.text.JTextComponent componente = (javax.swing.text.JTextComponent) e.getSource();
+        if (componente.getText().length() >= longitud) {
+            e.consume();
         }
     }
 

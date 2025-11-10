@@ -229,11 +229,6 @@ public class PnlLibro extends javax.swing.JPanel {
         txtDescripcion.setLineWrap(true);
         txtDescripcion.setRows(5);
         txtDescripcion.setWrapStyleWord(true);
-        txtDescripcion.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyTyped(java.awt.event.KeyEvent evt) {
-                txtDescripcionKeyTyped(evt);
-            }
-        });
         scpDescripcion.setViewportView(txtDescripcion);
 
         lblDescripcion.setText("Descripcion:");
@@ -626,28 +621,23 @@ public class PnlLibro extends javax.swing.JPanel {
 
     private void txtNombreLibroKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtNombreLibroKeyTyped
         // TODO add your handling code here:
-        val.quitarComillas(evt);
+        val.validarLongitud(evt, 350);
     }//GEN-LAST:event_txtNombreLibroKeyTyped
 
     private void cmbEditorialKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_cmbEditorialKeyTyped
         // TODO add your handling code here:
-        val.quitarComillas(evt);
+        val.validarLongitud(evt, 350);
     }//GEN-LAST:event_cmbEditorialKeyTyped
 
     private void cmbCategoriaKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_cmbCategoriaKeyTyped
         // TODO add your handling code here:
-        val.quitarComillas(evt);
+        val.validarLongitud(evt, 250);
     }//GEN-LAST:event_cmbCategoriaKeyTyped
 
     private void cmbAutorKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_cmbAutorKeyTyped
         // TODO add your handling code here:
-        val.quitarComillas(evt);
+        val.validarLongitud(evt, 350);
     }//GEN-LAST:event_cmbAutorKeyTyped
-
-    private void txtDescripcionKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtDescripcionKeyTyped
-        // TODO add your handling code here:
-        val.quitarComillas(evt);
-    }//GEN-LAST:event_txtDescripcionKeyTyped
 
     private void btnInactivarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInactivarActionPerformed
         // TODO add your handling code here:
