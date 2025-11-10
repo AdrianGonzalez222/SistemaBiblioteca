@@ -170,12 +170,12 @@ public class FrmLogin extends javax.swing.JFrame {
 
     private void txtUsernameKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtUsernameKeyTyped
         // TODO add your handling code here:
-        val.validarComillas(evt);
+        val.quitarComillas(evt);
     }//GEN-LAST:event_txtUsernameKeyTyped
 
     private void txtPasswordKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtPasswordKeyTyped
         // TODO add your handling code here:
-        val.validarComillas(evt);
+        val.quitarComillas(evt);
     }//GEN-LAST:event_txtPasswordKeyTyped
 
     public static void main(String args[]) {

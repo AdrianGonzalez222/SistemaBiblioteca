@@ -63,15 +63,20 @@ public class Validacion {
         });
     }
 
-    public void validarComillas(KeyEvent e) {
+    public void quitarComillas(KeyEvent e) {
         char keyChar = e.getKeyChar();
-
         if (keyChar == '"' || keyChar == '\'') {
-            e.consume(); // Evita que se escriban
-            return;
+            e.consume();
         }
     }
 
+    public void validarNumero(KeyEvent e) {
+        char c = e.getKeyChar();
+        if (!Character.isDigit(c)) {
+            e.consume();
+        }
+    }
+    
     public void cargarIcono(JFrame frame) {
         try {
             String libroIcon = "/sistemabiblioteca/Recursos/img/libro_icono.png";

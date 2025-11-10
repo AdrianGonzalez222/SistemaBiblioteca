@@ -218,9 +218,13 @@ public class FrmMenu extends javax.swing.JFrame {
     private void tgbLibroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tgbLibroActionPerformed
         // TODO add your handling code here:
         int libroIndex = tpnMenu.indexOfTab("LIBRO");
-
         if (libroIndex != -1) {
             tpnMenu.setSelectedIndex(libroIndex);
+            pnlLibro.setTpnControl(); // MENU LIBRO
+            pnlLibro.librosActivos();
+            pnlLibro.librosInactivos();
+            pnlLibro.cargarCombos();
+            pnlLibro.limpiar();
         } else {
             JOptionPane.showMessageDialog(this, "Vista de Libro no encontrada", "Error Panel", JOptionPane.ERROR_MESSAGE);
         }
