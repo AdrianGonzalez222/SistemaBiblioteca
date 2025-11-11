@@ -92,7 +92,6 @@ public class Libro {
     @Override
     public String toString() {
         return "===== Libro =====\n"
-                + "id --> " + id + "\n"
                 + "nombre --> " + nombre + "\n"
                 + "autor --> " + autor + "\n"
                 + "editorial --> " + editorial + "\n"

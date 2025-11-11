@@ -163,6 +163,7 @@ public class PnlLibro extends javax.swing.JPanel {
 
         setPreferredSize(new java.awt.Dimension(662, 565));
 
+        btnGuardar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnGuardar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/sistemabiblioteca/Recursos/img/guardar_claro.png"))); // NOI18N
         btnGuardar.setText("Guardar");
         btnGuardar.addActionListener(new java.awt.event.ActionListener() {
@@ -171,6 +172,7 @@ public class PnlLibro extends javax.swing.JPanel {
             }
         });
 
+        btnLimpiar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnLimpiar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/sistemabiblioteca/Recursos/img/limpiar_claro.png"))); // NOI18N
         btnLimpiar.setText("Limpiar");
         btnLimpiar.addActionListener(new java.awt.event.ActionListener() {
@@ -179,6 +181,7 @@ public class PnlLibro extends javax.swing.JPanel {
             }
         });
 
+        btnInactivar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnInactivar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/sistemabiblioteca/Recursos/img/borrar_claro.png"))); // NOI18N
         btnInactivar.setText("Dar de Baja");
         btnInactivar.addActionListener(new java.awt.event.ActionListener() {
@@ -187,6 +190,7 @@ public class PnlLibro extends javax.swing.JPanel {
             }
         });
 
+        lblNombreLibro.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblNombreLibro.setText("Nombre Libro:");
 
         txtNombreLibro.addKeyListener(new java.awt.event.KeyAdapter() {
@@ -195,6 +199,7 @@ public class PnlLibro extends javax.swing.JPanel {
             }
         });
 
+        lblAutor.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblAutor.setText("Autor:");
 
         cmbAutor.setEditable(true);
@@ -213,6 +218,7 @@ public class PnlLibro extends javax.swing.JPanel {
             }
         });
 
+        lblCategoria.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblCategoria.setText("Categoria:");
 
         cmbEditorial.setEditable(true);
@@ -223,6 +229,7 @@ public class PnlLibro extends javax.swing.JPanel {
             }
         });
 
+        lblEditorial.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblEditorial.setText("Editorial:");
 
         txtDescripcion.setColumns(20);
@@ -231,10 +238,13 @@ public class PnlLibro extends javax.swing.JPanel {
         txtDescripcion.setWrapStyleWord(true);
         scpDescripcion.setViewportView(txtDescripcion);
 
+        lblDescripcion.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblDescripcion.setText("Descripcion:");
 
+        lblCopiasDisponibles.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblCopiasDisponibles.setText("Copias Disponibles:");
 
+        lblCopiasIngresar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblCopiasIngresar.setText("Copias a Ingresar:");
 
         txtCopiasDisponibles.addKeyListener(new java.awt.event.KeyAdapter() {
@@ -250,10 +260,12 @@ public class PnlLibro extends javax.swing.JPanel {
         });
 
         bgpActivo.add(rbNombreActivo);
+        rbNombreActivo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         rbNombreActivo.setSelected(true);
         rbNombreActivo.setText("Nombre");
 
         bgpActivo.add(rbAutorActivo);
+        rbAutorActivo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         rbAutorActivo.setText("Autor");
 
         txtBuscarActivo.addKeyListener(new java.awt.event.KeyAdapter() {
@@ -289,6 +301,7 @@ public class PnlLibro extends javax.swing.JPanel {
         scpActivo.setViewportView(tblActivo);
 
         bgpActivo.add(rbCategoriaActivo);
+        rbCategoriaActivo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         rbCategoriaActivo.setText("Categoria");
 
         javax.swing.GroupLayout pnlActivoLayout = new javax.swing.GroupLayout(pnlActivo);
@@ -441,15 +454,19 @@ public class PnlLibro extends javax.swing.JPanel {
         });
 
         bgpInactivo.add(rbNombreInactivo);
+        rbNombreInactivo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         rbNombreInactivo.setSelected(true);
         rbNombreInactivo.setText("Nombre");
 
         bgpInactivo.add(rbAutorInactivo);
+        rbAutorInactivo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         rbAutorInactivo.setText("Autor");
 
         bgpInactivo.add(rbCategoriaInactivo);
+        rbCategoriaInactivo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         rbCategoriaInactivo.setText("Categoria");
 
+        btnRestaurar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnRestaurar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/sistemabiblioteca/Recursos/img/restaurar_claro.png"))); // NOI18N
         btnRestaurar.setText("Restaurar");
         btnRestaurar.addActionListener(new java.awt.event.ActionListener() {

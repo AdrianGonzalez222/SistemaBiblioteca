@@ -57,10 +57,12 @@ public class FrmMenu extends javax.swing.JFrame {
 
         lblIcono.setIcon(new javax.swing.ImageIcon(getClass().getResource("/sistemabiblioteca/Recursos/img/libro_icono.png"))); // NOI18N
 
+        lblMenu.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblMenu.setForeground(new java.awt.Color(255, 255, 255));
         lblMenu.setText("MENU");
 
         bgpMenu.add(tgbInicio);
+        tgbInicio.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         tgbInicio.setIcon(new javax.swing.ImageIcon(getClass().getResource("/sistemabiblioteca/Recursos/img/inicio_claro.png"))); // NOI18N
         tgbInicio.setText("Inicio");
         tgbInicio.setToolTipText("Inicio");
@@ -72,6 +74,7 @@ public class FrmMenu extends javax.swing.JFrame {
         });
 
         bgpMenu.add(tgbCliente);
+        tgbCliente.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         tgbCliente.setIcon(new javax.swing.ImageIcon(getClass().getResource("/sistemabiblioteca/Recursos/img/cliente_claro.png"))); // NOI18N
         tgbCliente.setText("Cliente");
         tgbCliente.setToolTipText("Cliente");
@@ -83,6 +86,7 @@ public class FrmMenu extends javax.swing.JFrame {
         });
 
         bgpMenu.add(tgbLibro);
+        tgbLibro.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         tgbLibro.setIcon(new javax.swing.ImageIcon(getClass().getResource("/sistemabiblioteca/Recursos/img/libro_claro.png"))); // NOI18N
         tgbLibro.setText("Libro");
         tgbLibro.setToolTipText("Libro");
@@ -94,6 +98,7 @@ public class FrmMenu extends javax.swing.JFrame {
         });
 
         bgpMenu.add(tgbPrestamo);
+        tgbPrestamo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         tgbPrestamo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/sistemabiblioteca/Recursos/img/prestamo_claro.png"))); // NOI18N
         tgbPrestamo.setText("Prestamo");
         tgbPrestamo.setToolTipText("Prestamo");
@@ -113,6 +118,7 @@ public class FrmMenu extends javax.swing.JFrame {
         });
 
         bgpMenu.add(tgbMulta);
+        tgbMulta.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         tgbMulta.setIcon(new javax.swing.ImageIcon(getClass().getResource("/sistemabiblioteca/Recursos/img/multa_claro.png"))); // NOI18N
         tgbMulta.setText("Multa");
         tgbMulta.setToolTipText("Multa");
@@ -172,7 +178,7 @@ public class FrmMenu extends javax.swing.JFrame {
         pnlInicio.setLayout(pnlInicioLayout);
         pnlInicioLayout.setHorizontalGroup(
             pnlInicioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 660, Short.MAX_VALUE)
+            .addGap(0, 659, Short.MAX_VALUE)
         );
         pnlInicioLayout.setVerticalGroup(
             pnlInicioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
