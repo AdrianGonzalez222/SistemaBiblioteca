@@ -4,10 +4,231 @@
  */
 package sistemabiblioteca.Dato;
 
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.ResultSet;
+import java.sql.PreparedStatement;
+import java.util.ArrayList;
+import java.util.List;
+import sistemabiblioteca.ConexionBD;
+import sistemabiblioteca.Modelo.DetallePrestamo;
+import sistemabiblioteca.Modelo.Prestamo;
+
 /**
  *
  * @author Andre
  */
 public class DtPrestamo {
     
+    public boolean insertPrestamo(Prestamo prestamo){
+        
+        String sqlPrestamo = "INSERT INTO prestamo (idCliente, fechaVencimiento, estado, hayMulta) VALUES (?,?,?,?)";
+        String sqlDetalle = "INSERT INTO prestamo_libro (idPrestamo, idLibro, cantidad) VALUES (?,?,?)";
+        String sqlUpdateLibro = "UPDATE libro SET copias - ? WHERE id=?";
+        
+        Connection conn = null;
+        try{
+            conn = ConexionBD.obtenerConexion();
+            conn.setAutoCommit(false);
+            
+            PreparedStatement psPrestamo = conn.prepareStatement(sqlPrestamo, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement psDetalle = conn.prepareStatement(sqlDetalle);
+            PreparedStatement psUpdateLibro = conn.prepareStatement(sqlUpdateLibro);
+            
+            
+            psPrestamo.setLong(1, prestamo.getIdCliente());
+            psPrestamo.setObject(2, prestamo.getFechaVencimiento());
+            psPrestamo.setString(3, prestamo.getEstado());
+            psPrestamo.setBoolean(4, prestamo.getHayMulta());
+            psPrestamo.executeUpdate();
+            
+            ResultSet rs = psPrestamo.getGeneratedKeys();
+            long idPrestamo;
+            if(rs.next()){
+                idPrestamo = rs.getLong(1);
+            } else {
+                throw new SQLException("No se pudo obtener el ID del préstamo.");
+            }
+            
+            for (DetallePrestamo detalle : prestamo.getDetalles()) {
+                psDetalle.setLong(1, idPrestamo); // setLong
+                psDetalle.setLong(2, detalle.getIdLibro()); // setLong
+                psDetalle.setInt(3, detalle.getCantidad());
+                psDetalle.addBatch();
+                
+                psUpdateLibro.setInt(1, detalle.getCantidad());
+                psUpdateLibro.setLong(2, detalle.getIdLibro()); // setLong
+                psUpdateLibro.addBatch();
+            }
+
+            psDetalle.executeBatch();
+            psUpdateLibro.executeBatch();
+            
+            conn.commit(); // Finalizar Transacción
+            psDetalle.close();
+            psUpdateLibro.close();
+            
+            System.out.println("PRÉSTAMO INSERTADO --> ID: " + idPrestamo);
+            return true;
+            
+            
+        } catch (SQLException e) {
+            System.err.println("ERROR SQL INSERT PRESTAMO (ROLLBACK) --> " + e.getMessage());
+            e.printStackTrace();
+            try {
+                if (conn != null) conn.rollback();
+            } catch (SQLException ex) {
+                System.err.println("ERROR AL HACER ROLLBACK --> " + ex.getMessage());
+            }
+            return false;
+        } finally {
+            try {
+                if (conn != null) {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                }
+            } catch (SQLException e) {
+                System.err.println("ERROR AL CERRAR CONEXIÓN --> " + e.getMessage());
+            }
+        }
+    }
+    
+    public boolean updateFinalizarPrestamo(long idPrestamo, String motivoMulta) { // long
+        String sqlUpdatePrestamo = "UPDATE prestamo SET estado = 'DEVUELTO', fechaDevolucion = NOW(), hayMulta = ? WHERE id = ?";
+        String sqlSelectDetalles = "SELECT idLibro, cantidad FROM prestamo_libro WHERE idPrestamo = ?";
+        String sqlUpdateLibro = "UPDATE libro SET copias = copias + ? WHERE id = ?";
+
+        Connection conn = null;
+        try {
+            conn = ConexionBD.obtenerConexion();
+            conn.setAutoCommit(false); // Iniciar Transacción
+
+            // 1. Obtener detalles
+            List<DetallePrestamo> detalles = new ArrayList<>();
+            try (PreparedStatement psSelect = conn.prepareStatement(sqlSelectDetalles)) {
+                psSelect.setLong(1, idPrestamo); // setLong
+                ResultSet rs = psSelect.executeQuery();
+                while (rs.next()) {
+                    DetallePrestamo d = new DetallePrestamo();
+                    d.setIdLibro(rs.getInt("idLibro")); // getLong
+                    d.setCantidad(rs.getInt("cantidad"));
+                    detalles.add(d);
+                }
+            }
+
+            if (detalles.isEmpty()) {
+                throw new SQLException("Préstamo sin libros, no se puede finalizar.");
+            }
+
+            // 2. Actualizar 'prestamo'
+            try (PreparedStatement psUpdate = conn.prepareStatement(sqlUpdatePrestamo)) {
+                psUpdate.setString(1, motivoMulta);
+                psUpdate.setLong(2, idPrestamo); // setLong
+                psUpdate.executeUpdate();
+            }
+            
+            // 3. Actualizar stock 'libro'
+            try (PreparedStatement psUpdateLibro = conn.prepareStatement(sqlUpdateLibro)) {
+                for (DetallePrestamo detalle : detalles) {
+                    psUpdateLibro.setInt(1, detalle.getCantidad());
+                    psUpdateLibro.setLong(2, detalle.getIdLibro()); // setLong
+                    psUpdateLibro.addBatch();
+                }
+                psUpdateLibro.executeBatch();
+            }
+
+            conn.commit(); // Finalizar Transacción
+            System.out.println("PRÉSTAMO FINALIZADO --> ID: " + idPrestamo);
+            return true;
+
+        } catch (SQLException e) {
+            System.err.println("ERROR SQL FINALIZAR PRESTAMO (ROLLBACK) --> " + e.getMessage());
+            e.printStackTrace();
+            try {
+                if (conn != null) conn.rollback();
+            } catch (SQLException ex) {
+                System.err.println("ERROR AL HACER ROLLBACK --> " + ex.getMessage());
+            }
+            return false;
+        } finally {
+            try {
+                if (conn != null) {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                }
+            } catch (SQLException e) {
+                System.err.println("ERROR AL CERRAR CONEXIÓN --> " + e.getMessage());
+            }
+        }
+    }
+    
+    public List<Object[]> selectDetallesPrestamo(long idPrestamo) { // long
+        List<Object[]> lista = new ArrayList<>();
+        String sql = """
+            SELECT l.nombre, l.autor, pl.cantidad
+            FROM prestamo_libro pl
+            JOIN libro l ON pl.idLibro = l.id
+            WHERE pl.idPrestamo = ?
+        """;
+
+        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, idPrestamo); // setLong
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Object[] fila = new Object[3];
+                    fila[0] = rs.getString("nombre");
+                    fila[1] = rs.getString("autor");
+                    fila[2] = rs.getInt("cantidad");
+                    lista.add(fila);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("ERROR SQL SELECT DETALLES PRESTAMO --> " + e.getMessage());
+            e.printStackTrace();
+        }
+        return lista;
+    }
+    
+    public List<Object[]> selectClientesActivos() {
+        List<Object[]> lista = new ArrayList<>();
+        String sql = "SELECT id, cedula, nombres FROM cliente WHERE estado = true ORDER BY nombres ASC";
+
+        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            
+            while (rs.next()) {
+                Object[] fila = new Object[3];
+                fila[0] = rs.getLong("id"); // getLong
+                fila[1] = rs.getString("cedula");
+                fila[2] = rs.getString("nombres");
+                lista.add(fila);
+            }
+        } catch (SQLException e) {
+            System.err.println("ERROR SQL SELECT CLIENTES ACTIVOS --> " + e.getMessage());
+            e.printStackTrace();
+        }
+        return lista;
+    }
+    
+    public List<Object[]> selectLibrosDisponibles() {
+        List<Object[]> lista = new ArrayList<>();
+        String sql = "SELECT id, nombre, autor, copias FROM libro WHERE estado = true AND copias > 0 ORDER BY nombre ASC";
+
+        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            
+            while (rs.next()) {
+                Object[] fila = new Object[4];
+                fila[0] = rs.getLong("id"); // getLong
+                fila[1] = rs.getString("nombre");
+                fila[2] = rs.getString("autor");
+                fila[3] = rs.getInt("copias");
+                lista.add(fila);
+            }
+        } catch (SQLException e) {
+            System.err.println("ERROR SQL SELECT LIBROS DISPONIBLES --> " + e.getMessage());
+            e.printStackTrace();
+        }
+        return lista;
+    }
 }
