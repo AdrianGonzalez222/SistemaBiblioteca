@@ -31,8 +31,8 @@ public class Validacion {
 
     public void cambiarTema(JToggleButton tgbTema) {
         try {
-            String temaClaroIcon = "/sistemabiblioteca/Recursos/img/tema_claro.png";
-            String temaOscuroIcon = "/sistemabiblioteca/Recursos/img/tema_oscuro.png";
+            String temaClaroIcon = "/sistemabiblioteca/recursos/img/tema_claro.png";
+            String temaOscuroIcon = "/sistemabiblioteca/recursos/img/tema_oscuro.png";
 
             if (tgbTema.isSelected()) {
                 UIManager.setLookAndFeel(new FlatDarculaLaf()); // OSCURO
@@ -72,7 +72,7 @@ public class Validacion {
     
     public void cargarIcono(JFrame frame) {
         try {
-            String libroIcon = "/sistemabiblioteca/Recursos/img/libro_icono.png";
+            String libroIcon = "/sistemabiblioteca/recursos/img/libro_icono.png";
             ImageIcon icon = new ImageIcon(frame.getClass().getResource(libroIcon));
             Image image = icon.getImage();
             frame.setIconImage(image);

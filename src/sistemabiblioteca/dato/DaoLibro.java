@@ -6,7 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import sistemabiblioteca.ConexionBD;
+import sistemabiblioteca.ConexionDB;
 import sistemabiblioteca.modelo.Libro;
 
 /**
@@ -22,7 +22,7 @@ public class DaoLibro {
             VALUES (?, ?, ?, ?, ?, ?)
         """;
 
-        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, libro.getNombre());
             ps.setString(2, libro.getDescripcion());
             ps.setString(3, libro.getAutor());
@@ -52,7 +52,7 @@ public class DaoLibro {
             ORDER BY nombre ASC
         """;
 
-        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setBoolean(1, estado);
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -85,7 +85,7 @@ public class DaoLibro {
             WHERE id = ?
         """;
 
-        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, libro.getNombre());
             ps.setString(2, libro.getDescripcion());
             ps.setString(3, libro.getAutor());
@@ -117,7 +117,7 @@ public class DaoLibro {
             ORDER BY %s ASC
             """, columna, columna, columna, columna);
 
-        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 valores.add(rs.getString(columna));
             }
@@ -137,7 +137,7 @@ public class DaoLibro {
             WHERE id = ?
         """;
 
-        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setBoolean(1, estado);
             ps.setInt(2, id);
 
@@ -164,7 +164,7 @@ public class DaoLibro {
             sql = "SELECT COUNT(*) AS total FROM libro WHERE nombre = ? AND autor = ? AND id != ?"; // UPDATE
         }
 
-        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, nombre);
             ps.setString(2, autor);
             

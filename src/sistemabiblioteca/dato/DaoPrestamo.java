@@ -11,7 +11,7 @@ import java.sql.ResultSet;
 import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.util.List;
-import sistemabiblioteca.ConexionBD;
+import sistemabiblioteca.ConexionDB;
 import sistemabiblioteca.modelo.DetallePrestamo;
 import sistemabiblioteca.modelo.Prestamo;
 
@@ -29,7 +29,7 @@ public class DaoPrestamo {
         
         Connection conn = null;
         try{
-            conn = ConexionBD.obtenerConexion();
+            conn = ConexionDB.obtenerConexion();
             conn.setAutoCommit(false);
             
             PreparedStatement psPrestamo = conn.prepareStatement(sqlPrestamo, Statement.RETURN_GENERATED_KEYS);
@@ -101,7 +101,7 @@ public class DaoPrestamo {
 
         Connection conn = null;
         try {
-            conn = ConexionBD.obtenerConexion();
+            conn = ConexionDB.obtenerConexion();
             conn.setAutoCommit(false); // Iniciar Transacción
 
             // 1. Obtener detalles
@@ -172,7 +172,7 @@ public class DaoPrestamo {
             WHERE pl.idPrestamo = ?
         """;
 
-        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, idPrestamo); // setLong
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -195,7 +195,7 @@ public class DaoPrestamo {
         List<Object[]> lista = new ArrayList<>();
         String sql = "SELECT id, cedula, nombres FROM cliente WHERE estado = true ORDER BY nombres ASC";
 
-        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             
             while (rs.next()) {
                 Object[] fila = new Object[3];
@@ -215,7 +215,7 @@ public class DaoPrestamo {
         List<Object[]> lista = new ArrayList<>();
         String sql = "SELECT id, nombre, autor, copias FROM libro WHERE estado = true AND copias > 0 ORDER BY nombre ASC";
 
-        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             
             while (rs.next()) {
                 Object[] fila = new Object[4];

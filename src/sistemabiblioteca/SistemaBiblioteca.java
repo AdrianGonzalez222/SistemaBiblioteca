@@ -23,7 +23,7 @@ public class SistemaBiblioteca {
 
         // CONEXION BD
         boolean conexionExitosa = false;
-        try (Connection conn = ConexionBD.obtenerConexion()) {
+        try (Connection conn = ConexionDB.obtenerConexion()) {
             System.out.println("CONEXION EXITOSA!!");
             conexionExitosa = true;
         } catch (SQLException e) {

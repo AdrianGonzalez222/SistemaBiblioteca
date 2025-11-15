@@ -4,7 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import sistemabiblioteca.ConexionBD;
+import sistemabiblioteca.ConexionDB;
 import sistemabiblioteca.modelo.Usuario;
 
 public class DaoUsuario {
@@ -19,7 +19,7 @@ public class DaoUsuario {
               AND estado = true
         """;
 
-        try (Connection conn = ConexionBD.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             ps.setString(2, password);
 
