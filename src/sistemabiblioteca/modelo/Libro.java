@@ -1,5 +1,9 @@
-package sistemabiblioteca.Modelo;
+package sistemabiblioteca.modelo;
 
+/**
+ *
+ * @author Gonzalez Astudillo Adrian Enrique
+ */
 public class Libro {
 
     private int id;

@@ -1,4 +1,4 @@
-package sistemabiblioteca.Dato;
+package sistemabiblioteca.dato;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -7,9 +7,13 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import sistemabiblioteca.ConexionBD;
-import sistemabiblioteca.Modelo.Libro;
+import sistemabiblioteca.modelo.Libro;
 
-public class DtLibro {
+/**
+ *
+ * @author Gonzalez Astudillo Adrian Enrique
+ */
+public class DaoLibro {
 
     public boolean insertLibro(Libro libro) {
         boolean insert = false;

@@ -1,13 +1,13 @@
-package sistemabiblioteca.Dato;
+package sistemabiblioteca.dato;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import sistemabiblioteca.ConexionBD;
-import sistemabiblioteca.Modelo.Usuario;
+import sistemabiblioteca.modelo.Usuario;
 
-public class DtUsuario {
+public class DaoUsuario {
 
     public Usuario selectUsuario(String username, String password) {
         Usuario usuario = null;

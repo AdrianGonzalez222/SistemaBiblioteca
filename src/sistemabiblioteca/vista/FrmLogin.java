@@ -1,10 +1,10 @@
-package sistemabiblioteca.Vista;
+package sistemabiblioteca.vista;
 
 import java.awt.Image;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
-import sistemabiblioteca.Controlador.Validacion;
-import sistemabiblioteca.Controlador.CtrUsuario;
+import sistemabiblioteca.controlador.Validacion;
+import sistemabiblioteca.controlador.CtrUsuario;
 
 public class FrmLogin extends javax.swing.JFrame {
     

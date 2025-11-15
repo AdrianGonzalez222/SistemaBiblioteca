@@ -1,14 +1,14 @@
-package sistemabiblioteca.Controlador;
+package sistemabiblioteca.controlador;
 
-import sistemabiblioteca.Dato.DtUsuario;
-import sistemabiblioteca.Modelo.Usuario;
+import sistemabiblioteca.dato.DaoUsuario;
+import sistemabiblioteca.modelo.Usuario;
 
 public class CtrUsuario {
 
-    private final DtUsuario dtUsuario;
+    private final DaoUsuario daoUsuario;
     
     public CtrUsuario() {
-        this.dtUsuario = new DtUsuario();
+        this.daoUsuario = new DaoUsuario();
     }
     
     public String login(String username, String password) {
@@ -25,7 +25,7 @@ public class CtrUsuario {
         }
         
         // SQL
-        Usuario usuario = dtUsuario.selectUsuario(username, password);
+        Usuario usuario = daoUsuario.selectUsuario(username, password);
         
         if (usuario != null) {
             int id = usuario.getId();

@@ -1,7 +1,7 @@
-package sistemabiblioteca.Vista;
+package sistemabiblioteca.vista;
 
 import javax.swing.JOptionPane;
-import sistemabiblioteca.Controlador.Validacion;
+import sistemabiblioteca.controlador.Validacion;
 
 public class FrmMenu extends javax.swing.JFrame {
 

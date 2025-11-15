@@ -1,4 +1,4 @@
-package sistemabiblioteca.Modelo;
+package sistemabiblioteca.modelo;
 
 public class Usuario {
 

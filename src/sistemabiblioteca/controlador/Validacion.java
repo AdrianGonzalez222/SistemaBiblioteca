@@ -1,4 +1,4 @@
-package sistemabiblioteca.Controlador;
+package sistemabiblioteca.controlador;
 
 import com.formdev.flatlaf.FlatDarculaLaf;
 import com.formdev.flatlaf.FlatIntelliJLaf;

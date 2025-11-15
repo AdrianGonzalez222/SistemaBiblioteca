@@ -1,6 +1,6 @@
 package sistemabiblioteca;
 
-import sistemabiblioteca.Vista.FrmLogin;
+import sistemabiblioteca.vista.FrmLogin;
 import com.formdev.flatlaf.FlatIntelliJLaf;
 import java.sql.Connection;
 import java.sql.SQLException;

@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package sistemabiblioteca.Dato;
+package sistemabiblioteca.dato;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -12,14 +12,14 @@ import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.util.List;
 import sistemabiblioteca.ConexionBD;
-import sistemabiblioteca.Modelo.DetallePrestamo;
-import sistemabiblioteca.Modelo.Prestamo;
+import sistemabiblioteca.modelo.DetallePrestamo;
+import sistemabiblioteca.modelo.Prestamo;
 
 /**
  *
  * @author Andre
  */
-public class DtPrestamo {
+public class DaoPrestamo {
     
     public boolean insertPrestamo(Prestamo prestamo){
         

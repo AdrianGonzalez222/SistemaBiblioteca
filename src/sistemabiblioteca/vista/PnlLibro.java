@@ -1,4 +1,4 @@
-package sistemabiblioteca.Vista;
+package sistemabiblioteca.vista;
 
 import java.util.List;
 import javax.swing.DefaultComboBoxModel;
@@ -6,9 +6,13 @@ import javax.swing.JOptionPane;
 import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
-import sistemabiblioteca.Controlador.CtrLibro;
-import sistemabiblioteca.Controlador.Validacion;
+import sistemabiblioteca.controlador.CtrLibro;
+import sistemabiblioteca.controlador.Validacion;
 
+/**
+ *
+ * @author Gonzalez Astudillo Adrian Enrique
+ */
 public class PnlLibro extends javax.swing.JPanel {
 
     private final Validacion val;

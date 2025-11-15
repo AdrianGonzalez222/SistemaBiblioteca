@@ -1,15 +1,19 @@
-package sistemabiblioteca.Controlador;
+package sistemabiblioteca.controlador;
 
 import java.util.List;
-import sistemabiblioteca.Dato.DtLibro;
-import sistemabiblioteca.Modelo.Libro;
+import sistemabiblioteca.dato.DaoLibro;
+import sistemabiblioteca.modelo.Libro;
 
+/**
+ *
+ * @author Gonzalez Astudillo Adrian Enrique
+ */
 public class CtrLibro {
 
-    private final DtLibro dtLibro;
+    private final DaoLibro daoLibro;
 
     public CtrLibro() {
-        this.dtLibro = new DtLibro();
+        this.daoLibro = new DaoLibro();
     }
 
     public String guardarLibro(String nombre, String descripcion, String autor, String editorial, String categoria, String copiasStr) {
@@ -47,7 +51,7 @@ public class CtrLibro {
         }
 
         // VALIDAR LIBRO
-        if (dtLibro.libroUnico(nombre.trim(), autor.trim(), 0)) {
+        if (daoLibro.libroUnico(nombre.trim(), autor.trim(), 0)) {
             msj = "ERROR --> YA EXISTE UN LIBRO CON ESE NOMBRE Y AUTOR";
             System.err.println(msj);
             return msj;
@@ -62,7 +66,7 @@ public class CtrLibro {
         libro.setCopias(copias);
         libro.setEstado(true);
 
-        if (dtLibro.insertLibro(libro)) {
+        if (daoLibro.insertLibro(libro)) {
             msj = "LIBRO GUARDADO CORRECTAMENTE\n" + libro.toString();
             System.out.println(msj);
         } else {
@@ -127,7 +131,7 @@ public class CtrLibro {
             return msj;
         }
 
-        if (dtLibro.libroUnico(nombre.trim(), autor.trim(), id)) {
+        if (daoLibro.libroUnico(nombre.trim(), autor.trim(), id)) {
             msj = "ERROR --> YA EXISTE UN LIBRO CON ESE NOMBRE Y AUTOR";
             System.err.println(msj);
             return msj;
@@ -143,7 +147,7 @@ public class CtrLibro {
         libro.setCopias(copiasTotales);
         libro.setEstado(true);
 
-        if (dtLibro.updateLibro(libro)) {
+        if (daoLibro.updateLibro(libro)) {
             msj = "LIBRO ACTUALIZADO CORRECTAMENTE\n" + libro.toString();
             System.out.println(msj);
         } else {
@@ -155,7 +159,7 @@ public class CtrLibro {
     }
 
     public Object[][] listaLibros(boolean estado) {
-        List<Libro> libros = dtLibro.selectLibros(estado);
+        List<Libro> libros = daoLibro.selectLibros(estado);
 
         if (libros == null || libros.isEmpty()) {
             return new Object[0][7];
@@ -178,15 +182,15 @@ public class CtrLibro {
     }
 
     public List<String> listaAutores() {
-        return dtLibro.selectDistinct("autor");
+        return daoLibro.selectDistinct("autor");
     }
 
     public List<String> listaCategorias() {
-        return dtLibro.selectDistinct("categoria");
+        return daoLibro.selectDistinct("categoria");
     }
 
     public List<String> listaEditoriales() {
-        return dtLibro.selectDistinct("editorial");
+        return daoLibro.selectDistinct("editorial");
     }
 
     public String actualizarEstadoLibro(String idStr, boolean estado) {
@@ -203,7 +207,7 @@ public class CtrLibro {
             return "ERROR --> ID DE LIBRO NO ES VALIDO.";
         }
 
-        if (dtLibro.updateEstadoLibro(id, estado)) {
+        if (daoLibro.updateEstadoLibro(id, estado)) {
             if (estado) {
                 msj = "LIBRO RESTAURADO";
             } else {
