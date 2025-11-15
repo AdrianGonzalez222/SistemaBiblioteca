@@ -1,12 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package sistemabiblioteca.modelo;
 
 /**
  *
- * @author Andre
+ * @author Chavez Jimenez Andres Eliceo
  */
 public class DetallePrestamo {
     private int idDetallePrestamo;
@@ -17,6 +13,14 @@ public class DetallePrestamo {
 
     public DetallePrestamo() {
     }
+
+    public DetallePrestamo(int idLibro, int cantidad, String nombreLibro) {
+        this.idLibro = idLibro;
+        this.cantidad = cantidad;
+        this.nombreLibro = nombreLibro;
+    }
+    
+    
 
     public DetallePrestamo(int idDetallePrestamo, int idLibro, int cantidad, String nombreLibro) {
         this.idDetallePrestamo = idDetallePrestamo;

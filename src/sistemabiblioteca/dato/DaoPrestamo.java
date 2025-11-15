@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package sistemabiblioteca.dato;
 
 import java.sql.Connection;
@@ -17,7 +13,7 @@ import sistemabiblioteca.modelo.Prestamo;
 
 /**
  *
- * @author Andre
+ * @author Chavez Jimenez Andres Eliceo
  */
 public class DaoPrestamo {
     
@@ -94,7 +90,7 @@ public class DaoPrestamo {
         }
     }
     
-    public boolean updateFinalizarPrestamo(long idPrestamo, String motivoMulta) { // long
+    public boolean updateFinalizarPrestamo(long idPrestamo, boolean motivoMulta) { // long
         String sqlUpdatePrestamo = "UPDATE prestamo SET estado = 'DEVUELTO', fechaDevolucion = NOW(), hayMulta = ? WHERE id = ?";
         String sqlSelectDetalles = "SELECT idLibro, cantidad FROM prestamo_libro WHERE idPrestamo = ?";
         String sqlUpdateLibro = "UPDATE libro SET copias = copias + ? WHERE id = ?";
@@ -123,7 +119,7 @@ public class DaoPrestamo {
 
             // 2. Actualizar 'prestamo'
             try (PreparedStatement psUpdate = conn.prepareStatement(sqlUpdatePrestamo)) {
-                psUpdate.setString(1, motivoMulta);
+                psUpdate.setBoolean(1, motivoMulta);
                 psUpdate.setLong(2, idPrestamo); // setLong
                 psUpdate.executeUpdate();
             }
@@ -161,6 +157,39 @@ public class DaoPrestamo {
                 System.err.println("ERROR AL CERRAR CONEXIÓN --> " + e.getMessage());
             }
         }
+    }
+    
+    public List<Object[]> selectPrestamos(String estado){
+        List<Object[]> lista = new ArrayList<>();
+        String sql = """
+                     SELECT p.id, c.nombres, p.fechaPrestamo, p.fechaVencimiento, p.fechaDevolucion, p.hayMulta
+                     FROM prestamo p
+                     JOIN client c ON p.idCliente = c.id
+                     WHERE p.estado = ?
+                     ORDER BY p.fechaPrestamo DESC
+                     """;
+        
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)){
+            ps.setString(1,estado);
+            
+            try(ResultSet rs = ps.executeQuery()){
+                while (rs.next()){
+                    Object[] fila = new Object[7];
+                    fila[0] = rs.getLong("id"); // getLong
+                    fila[1] = rs.getString("nombres");
+                    fila[2] = rs.getString("username");
+                    fila[3] = rs.getObject("fechaPrestamo");
+                    fila[4] = rs.getObject("fechaVencimiento");
+                    fila[5] = rs.getObject("fechaDevolucion");
+                    fila[6] = rs.getString("hayMulta");
+                    lista.add(fila);
+                }
+            }
+        }catch (SQLException e){
+            System.err.println("ERROR SQL SELECT PRESTAMOS --> " + e.getMessage());
+            e.printStackTrace();
+        }
+        return lista;
     }
     
     public List<Object[]> selectDetallesPrestamo(long idPrestamo) { // long

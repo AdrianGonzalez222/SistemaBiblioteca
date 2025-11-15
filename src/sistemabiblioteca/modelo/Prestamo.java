@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  *
- * @author Andre
+ * @author Chavez Jimenez Andres Eliceo
  */
 public class Prestamo {
     private int idPrestamo;
