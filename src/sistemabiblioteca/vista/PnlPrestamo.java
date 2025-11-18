@@ -190,9 +190,9 @@ public class PnlPrestamo extends javax.swing.JPanel {
 
         btnAgregarLibro.setText("Agregar");
 
-        txtBuscar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtBuscarActionPerformed(evt);
+        txtBuscar.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtBuscarKeyReleased(evt);
             }
         });
 
@@ -461,20 +461,28 @@ public class PnlPrestamo extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarActionPerformed
+    private void txtBuscarKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBuscarKeyReleased
         String texto = txtBuscar.getText().trim();
         DefaultTableModel modelo = (DefaultTableModel) tblLibro.getModel();
         TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(modelo);
         tblLibro.setRowSorter(sorter);
-
         if (texto.isEmpty()) {
             sorter.setRowFilter(null);
         } else {
             // 1:Nombre, 2:Autor
-            int col = rbNombreRegistrar.isSelected() ? 1 : 2;
-            sorter.setRowFilter(RowFilter.regexFilter("^(?i)" + texto, col));
+            int columnaBuscar = rbNombreRegistrar.isSelected() ? 1 : 2;
+            try {
+                // Explicación del filtro: "^(?i)"
+                // ^    -> Busca desde el inicio de la palabra (ej: "Ma" encuentra "Maria" pero no "Omar")
+                // (?i) -> Ignora mayúsculas y minúsculas (ej: "a" encuentra "A")
+                RowFilter<DefaultTableModel, Object> filtro = RowFilter.regexFilter("^(?i)" + texto, columnaBuscar);
+                sorter.setRowFilter(filtro);
+            } catch (java.util.regex.PatternSyntaxException e) {
+                // Si hay caracteres inválidos, no filtramos nada para evitar errores
+                sorter.setRowFilter(null);
+            }        
         }
-    }//GEN-LAST:event_txtBuscarActionPerformed
+    }//GEN-LAST:event_txtBuscarKeyReleased
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
