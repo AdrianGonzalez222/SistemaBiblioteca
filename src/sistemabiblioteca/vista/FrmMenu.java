@@ -8,6 +8,7 @@ public class FrmMenu extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmMenu.class.getName());
     private PnlLibro pnlLibro;
     private final Validacion val;
+    private PnlCliente pnlCliente;
 
     public FrmMenu() {
         this.val = new Validacion();
@@ -22,9 +23,12 @@ public class FrmMenu extends javax.swing.JFrame {
 
         // INSTANCIAR PANELES EXTERNOS
         pnlLibro = new PnlLibro();
+        pnlCliente = new PnlCliente();
 
         // AGG PANELES
         tpnMenu.addTab("LIBRO", pnlLibro);
+        tpnMenu.addTab("CLIENTE", pnlCliente);
+        
     }
 
     @SuppressWarnings("unchecked")
@@ -238,6 +242,13 @@ public class FrmMenu extends javax.swing.JFrame {
 
     private void tgbClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tgbClienteActionPerformed
         // TODO add your handling code here:
+        int clienteindex = tpnMenu.indexOfTab("CLIENTE");
+        if (clienteindex != -1) {
+            tpnMenu.setSelectedIndex(clienteindex);
+            pnlCliente.setTpnC();
+        } else {
+            JOptionPane.showMessageDialog(this, "Vista de Inicio no encontrada", "Error Panel", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_tgbClienteActionPerformed
 
     private void tgbInicioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tgbInicioActionPerformed

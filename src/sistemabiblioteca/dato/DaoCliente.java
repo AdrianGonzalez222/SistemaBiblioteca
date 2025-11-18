@@ -18,7 +18,7 @@ import sistemabiblioteca.ConexionDB;
  * @author Usuario
  */
 public class DaoCliente {
-    public void agregarCliente(Cliente cliente) {
+    public boolean agregarCliente(Cliente cliente) {
        boolean insert = false;
         String sql = "INSERT INTO cliente (nombres, apellidos, cedula, correo, telefono, direccion) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection conn = ConexionDB.obtenerConexion();
@@ -41,33 +41,38 @@ public class DaoCliente {
             System.err.println("❌ Error en el insert al agregar cliente: --> " + e.getMessage());
             e.printStackTrace();
         }
+        return insert;
     }
 
-   
-    public List<Cliente> listarClientes( boolean estado) {
-        List<Cliente> listaC = new ArrayList<>();
-        String sql = "SELECT * FROM cliente WHERE estado = TRUE";
 
-        try (Connection conn = ConexionDB.obtenerConexion();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+   
+    public List<Cliente> listarClientes(boolean estado) {
+        List<Cliente> listaC = new ArrayList<>();
+
+        String sql = "SELECT * FROM cliente WHERE estado = ?";
+
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setBoolean(1, estado);
-            
-            try (ResultSet rs = ps.executeQuery()){
-            while (rs.next()) {
-                Cliente cliente = new Cliente();
-                cliente.setId(rs.getInt("id"));
-                cliente.setNombres(rs.getString("nombres"));
-                cliente.setApellidos(rs.getString("apellidos"));
-                cliente.setCedula(rs.getString("cedula"));
-                cliente.setCorreo(rs.getString("correo"));
-                cliente.setTelefono(rs.getString("telefono"));
-                cliente.setDireccion(rs.getString("direccion"));
-                cliente.setFecha_registro(rs.getTimestamp("fecha_registro").toLocalDateTime().toLocalDate());
-                cliente.setEstado(rs.getBoolean("estado"));
-                
-                listaC.add(cliente);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Cliente cliente = new Cliente();
+                    cliente.setId(rs.getInt("id"));
+                    cliente.setNombres(rs.getString("nombres"));
+                    cliente.setApellidos(rs.getString("apellidos"));
+                    cliente.setCedula(rs.getString("cedula"));
+                    cliente.setCorreo(rs.getString("correo"));
+                    cliente.setTelefono(rs.getString("telefono"));
+                    cliente.setDireccion(rs.getString("direccion"));
+
+                    if (rs.getTimestamp("fecha_registro") != null) {
+                        cliente.setFecha_registro(rs.getTimestamp("fecha_registro").toLocalDateTime().toLocalDate());
+                    }
+                    cliente.setEstado(rs.getBoolean("estado"));
+
+                    listaC.add(cliente);
+                }
             }
-          }
 
         } catch (SQLException e) {
             System.err.println("❌ Error al listar clientes: " + e.getMessage());
@@ -124,6 +129,27 @@ public class DaoCliente {
             e.printStackTrace();
         }
         return update;
+    }
+    
+    public boolean existeCedula(String cedula, int id) {
+        String sql = "SELECT COUNT(*) FROM cliente WHERE cedula = ? AND id != ?";
+        int count = 0;
+
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, cedula);
+            ps.setInt(2, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    count = rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("❌ Error al verificar cédula única: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return count > 0;
     }
     
 }
