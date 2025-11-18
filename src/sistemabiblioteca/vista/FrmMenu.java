@@ -9,6 +9,7 @@ public class FrmMenu extends javax.swing.JFrame {
     private PnlLibro pnlLibro;
     private final Validacion val;
     private PnlCliente pnlCliente;
+    private PnlPrestamo pnlPrestamo;
 
     public FrmMenu() {
         this.val = new Validacion();
@@ -24,10 +25,13 @@ public class FrmMenu extends javax.swing.JFrame {
         // INSTANCIAR PANELES EXTERNOS
         pnlLibro = new PnlLibro();
         pnlCliente = new PnlCliente();
+        pnlPrestamo = new PnlPrestamo();
 
         // AGG PANELES
         tpnMenu.addTab("LIBRO", pnlLibro);
         tpnMenu.addTab("CLIENTE", pnlCliente);
+        tpnMenu.addTab("PRESTAMO", pnlPrestamo);
+
         
     }
 
@@ -222,7 +226,12 @@ public class FrmMenu extends javax.swing.JFrame {
     }//GEN-LAST:event_tgbTemaActionPerformed
 
     private void tgbPrestamoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tgbPrestamoActionPerformed
-        // TODO add your handling code here:
+        int prestamoIndex = tpnMenu.indexOfTab("PRESTAMO");
+        if(prestamoIndex !=-1){
+            tpnMenu.setSelectedIndex(prestamoIndex);
+        }else {
+            JOptionPane.showMessageDialog(this, "Vista de Préstamo no encontrada", "Error Panel", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_tgbPrestamoActionPerformed
 
     private void tgbLibroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tgbLibroActionPerformed
