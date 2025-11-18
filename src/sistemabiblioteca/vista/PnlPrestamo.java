@@ -1,16 +1,114 @@
 package sistemabiblioteca.vista;
 
+import javax.swing.RowFilter;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
+import sistemabiblioteca.controlador.CtrPrestamo;
+import sistemabiblioteca.controlador.Validacion;
+
 /**
  *
  * @author Chavez Jimenez Andres Eliceo
  */
 public class PnlPrestamo extends javax.swing.JPanel {
 
+    private final CtrPrestamo ctrPrestamo;
+    private final Validacion val;
+
     public PnlPrestamo() {
         initComponents();
+        this.ctrPrestamo = new CtrPrestamo();
+        this.val = new Validacion();
+        initCustom();
     }
 
+    private void initCustom(){
+        // Grupos de Botones
+        buttonGroup1.add(rbNombreRegistrar);
+        buttonGroup1.add(rbAutorRegistrar);
+        rbNombreRegistrar.setSelected(true);
+        
+        buttonGroup2.add(rbCedulaConsultar);
+        buttonGroup2.add(rbNombreConsultar);
+        rbCedulaConsultar.setSelected(true);
+
+        // Fechas
+        dtcFechaVencimiento.setDateFormatString("yyyy-MM-dd");
+        dtcFechaPrestamo.setDateFormatString("yyyy-MM-dd");
+        
+        // Combo Multa
+        cmbMulta.removeAllItems();
+        cmbMulta.addItem("NO APLICA");
+        cmbMulta.addItem("MULTA PREPARADA");
+        
+        
+        // --- CONFIGURACIÓN DE TABLAS ---
+        
+        // 1. Tabla de Libros Disponibles (Con ID oculto)
+        tblLibro.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {"ID", "NOMBRE LIBRO", "AUTOR", "EDITORIAL", "CATEGORIA", "COPIAS"}
+        ) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        });
+        ocultarColumnaID(tblLibro);
+
+        // 2. Tabla de Carrito (Con ID oculto y mismos campos)
+        tblLibroPrestar.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {"ID", "NOMBRE LIBRO", "AUTOR", "EDITORIAL", "CATEGORIA", "CANTIDAD"}
+        ) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        });
+        ocultarColumnaID(tblLibroPrestar);
+        
+        // 3. Tabla de Préstamos (Pendientes)
+        ocultarColumnaID(tblClientes);
+    }
     
+    
+    private void ocultarColumnaID(javax.swing.JTable tabla) {
+        if (tabla.getColumnModel().getColumnCount() > 0) {
+            tabla.getColumnModel().getColumn(0).setMinWidth(0);
+            tabla.getColumnModel().getColumn(0).setMaxWidth(0);
+            tabla.getColumnModel().getColumn(0).setPreferredWidth(0);
+        }
+        tabla.getTableHeader().setReorderingAllowed(false);
+    }
+
+    public void cargarDatosIniciales() {
+        limpiarFormularioRegistro();
+        limpiarFormularioConsulta();
+
+        // Cargar Clientes Reales
+        cmbClientes.setModel(ctrPrestamo.comboClientes());
+        
+        // Cargar Libros Reales
+        DefaultTableModel modeloLibros = (DefaultTableModel) tblLibro.getModel();
+        modeloLibros.setRowCount(0);
+        Object[][] libros = ctrPrestamo.listaLibrosDisponibles();
+        for (Object[] fila : libros) modeloLibros.addRow(fila);
+        
+        // Cargar Préstamos Reales
+        DefaultTableModel modeloPrestamos = (DefaultTableModel) tblClientes.getModel();
+        modeloPrestamos.setRowCount(0);
+        Object[][] prestamos = ctrPrestamo.listaPrestamos("PENDIENTE");
+        for (Object[] fila : prestamos) modeloPrestamos.addRow(fila);
+    }
+    
+    private void limpiarFormularioRegistro() {
+        if (cmbClientes.getItemCount() > 0) cmbClientes.setSelectedIndex(0);
+        dtcFechaVencimiento.setDate(null);
+        txtBuscar.setText("");
+        ((DefaultTableModel) tblLibroPrestar.getModel()).setRowCount(0);
+    }
+
+    private void limpiarFormularioConsulta() {
+        txtBusqueda.setText("");
+        dtcFechaPrestamo.setDate(null);
+        if (cmbMulta.getItemCount() > 0) cmbMulta.setSelectedIndex(0);
+        ((DefaultTableModel) tblLibrosConsultar.getModel()).setRowCount(0);
+    }
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -71,17 +169,17 @@ public class PnlPrestamo extends javax.swing.JPanel {
 
         tblLibro.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "NOMBRE LIBRO", "AUTOR", "EDITORIAL", "CATEGORIA", "CANT DISPONIBLE"
+                "ID", "NOMBRE LIBRO", "AUTOR", "EDITORIAL", "CATEGORIA", "CANT DISPONIBLE"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
+                false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -91,6 +189,12 @@ public class PnlPrestamo extends javax.swing.JPanel {
         jScrollPane1.setViewportView(tblLibro);
 
         btnAgregarLibro.setText("Agregar");
+
+        txtBuscar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtBuscarActionPerformed(evt);
+            }
+        });
 
         rbNombreRegistrar.setText("Nombre");
 
@@ -102,17 +206,17 @@ public class PnlPrestamo extends javax.swing.JPanel {
 
         tblLibroPrestar.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "NOMBRE LIBRO", "AUTOR", "EDITORIAL", "CATEGORIA", "CANT COPIA"
+                "ID", "NOMBRE LIBRO", "AUTOR", "EDITORIAL", "CATEGORIA", "CANT COPIA"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
+                false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -178,8 +282,8 @@ public class PnlPrestamo extends javax.swing.JPanel {
                 .addGap(42, 42, 42)
                 .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(pnlRegistraPrestamoLayout.createSequentialGroup()
-                        .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(lblFechaVen)
+                        .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblFechaVen, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(lblCliente))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(cmbClientes, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -356,6 +460,21 @@ public class PnlPrestamo extends javax.swing.JPanel {
             .addComponent(tbpBackGround, javax.swing.GroupLayout.DEFAULT_SIZE, 565, Short.MAX_VALUE)
         );
     }// </editor-fold>//GEN-END:initComponents
+
+    private void txtBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarActionPerformed
+        String texto = txtBuscar.getText().trim();
+        DefaultTableModel modelo = (DefaultTableModel) tblLibro.getModel();
+        TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(modelo);
+        tblLibro.setRowSorter(sorter);
+
+        if (texto.isEmpty()) {
+            sorter.setRowFilter(null);
+        } else {
+            // 1:Nombre, 2:Autor
+            int col = rbNombreRegistrar.isSelected() ? 1 : 2;
+            sorter.setRowFilter(RowFilter.regexFilter("^(?i)" + texto, col));
+        }
+    }//GEN-LAST:event_txtBuscarActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

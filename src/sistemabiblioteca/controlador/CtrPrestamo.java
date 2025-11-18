@@ -78,7 +78,7 @@ public class CtrPrestamo {
             msj = "PRÉSTAMO REGISTRADO EXITOSAMENTE";
             System.out.println(msj);
         } else {
-            msj = "ERROR --> NO SE PUDO REGISTRAR EL PRÉSTAMO";
+            msj = "ERROR --> NO SE PUDO REGISTRAR EN BASE DE DATOS";
             System.err.println(msj);
         }
         
@@ -113,19 +113,6 @@ public class CtrPrestamo {
         return msj;
     }
     
-    public Object[][] listaPrestamos(String estado) {
-        List<Object[]> prestamos = daoPrestamo.selectPrestamos(estado);
-
-        if (prestamos == null || prestamos.isEmpty()) {
-            return new Object[0][7];
-        }
-
-        Object[][] datos = new Object[prestamos.size()][7];
-        for (int i = 0; i < prestamos.size(); i++) {
-            datos[i] = prestamos.get(i);
-        }
-        return datos;
-    }
     
     public DefaultComboBoxModel<String> comboClientes() {
         List<Object[]> clientes = daoPrestamo.selectClientesActivos();
@@ -146,12 +133,38 @@ public class CtrPrestamo {
         List<Object[]> libros = daoPrestamo.selectLibrosDisponibles();
 
         if (libros == null || libros.isEmpty()) {
-            return new Object[0][4];
+            return new Object[0][0];
         }
 
-        Object[][] datos = new Object[libros.size()][4];
+        Object[][] datos = new Object[libros.size()][6];
         for (int i = 0; i < libros.size(); i++) {
             datos[i] = libros.get(i);
+        }
+        return datos;
+    }
+    
+    public Object[][] listaPrestamos(String estado) {
+        List<Object[]> prestamos = daoPrestamo.selectPrestamos(estado);
+
+        if (prestamos == null || prestamos.isEmpty()) {
+            return new Object[0][7];
+        }
+
+        Object[][] datos = new Object[prestamos.size()][7];
+        for (int i = 0; i < prestamos.size(); i++) {
+            datos[i] = prestamos.get(i);
+        }
+        return datos;
+    }
+    
+    public Object[][] listaDetallesPrestamo(long idPrestamo) {
+        List<Object[]> lista = daoPrestamo.selectDetallesPrestamo(idPrestamo);
+        if (lista == null || lista.isEmpty()) {
+            return new Object[0][0];
+        }
+        Object[][] datos = new Object[lista.size()][3];
+        for (int i=0; i<lista.size(); i++) { 
+            datos[i] = lista.get(i);
         }
         return datos;
     }

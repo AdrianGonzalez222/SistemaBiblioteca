@@ -229,6 +229,7 @@ public class FrmMenu extends javax.swing.JFrame {
         int prestamoIndex = tpnMenu.indexOfTab("PRESTAMO");
         if(prestamoIndex !=-1){
             tpnMenu.setSelectedIndex(prestamoIndex);
+            pnlPrestamo.cargarDatosIniciales();
         }else {
             JOptionPane.showMessageDialog(this, "Vista de Préstamo no encontrada", "Error Panel", JOptionPane.ERROR_MESSAGE);
         }
