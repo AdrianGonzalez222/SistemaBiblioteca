@@ -1,5 +1,8 @@
 package sistemabiblioteca.vista;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import javax.swing.JOptionPane;
 import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
@@ -97,10 +100,29 @@ public class PnlPrestamo extends javax.swing.JPanel {
     }
     
     private void limpiarFormularioRegistro() {
-        if (cmbClientes.getItemCount() > 0) cmbClientes.setSelectedIndex(0);
+        // 1. Resetear Cliente
+        if (cmbClientes.getItemCount() > 0) {
+            cmbClientes.setSelectedIndex(0);
+        }
+        
+        // 2. Resetear Fecha
         dtcFechaVencimiento.setDate(null);
+        
+        // 3. Limpiar Búsqueda
         txtBuscar.setText("");
-        ((DefaultTableModel) tblLibroPrestar.getModel()).setRowCount(0);
+        
+        // 4. Vaciar la tabla de "Libros a Prestar" (El carrito)
+        DefaultTableModel modeloPrestar = (DefaultTableModel) tblLibroPrestar.getModel();
+        modeloPrestar.setRowCount(0);
+        
+        // 5. Resetear el filtro de la tabla de libros disponibles
+        TableRowSorter<DefaultTableModel> sorter = (TableRowSorter<DefaultTableModel>) tblLibro.getRowSorter();
+        if (sorter != null) {
+            sorter.setRowFilter(null);
+        }
+        
+        // Opcional: Resetear radio buttons al default
+        rbNombreRegistrar.setSelected(true);
     }
 
     private void limpiarFormularioConsulta() {
@@ -188,7 +210,12 @@ public class PnlPrestamo extends javax.swing.JPanel {
         });
         jScrollPane1.setViewportView(tblLibro);
 
-        btnAgregarLibro.setText("Agregar");
+        btnAgregarLibro.setText("Agregar Libro");
+        btnAgregarLibro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAgregarLibroActionPerformed(evt);
+            }
+        });
 
         txtBuscar.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent evt) {
@@ -203,6 +230,11 @@ public class PnlPrestamo extends javax.swing.JPanel {
         lblLibroPrestar.setText("LIBROS A PRESTAR");
 
         btnQuitarLibro.setText("Quitar Libro");
+        btnQuitarLibro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnQuitarLibroActionPerformed(evt);
+            }
+        });
 
         tblLibroPrestar.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -229,8 +261,18 @@ public class PnlPrestamo extends javax.swing.JPanel {
         lblLibroDis.setText("Libros Disponibles");
 
         btnLimpiar.setText("Limpiar");
+        btnLimpiar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLimpiarActionPerformed(evt);
+            }
+        });
 
         btnRegistrarPrestamo.setText("Registrar Prestamo");
+        btnRegistrarPrestamo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRegistrarPrestamoActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout pnlRegistraPrestamoLayout = new javax.swing.GroupLayout(pnlRegistraPrestamo);
         pnlRegistraPrestamo.setLayout(pnlRegistraPrestamoLayout);
@@ -251,24 +293,24 @@ public class PnlPrestamo extends javax.swing.JPanel {
                     .addComponent(jScrollPane2)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 590, Short.MAX_VALUE)
                     .addGroup(pnlRegistraPrestamoLayout.createSequentialGroup()
-                        .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                            .addGroup(pnlRegistraPrestamoLayout.createSequentialGroup()
-                                .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(pnlRegistraPrestamoLayout.createSequentialGroup()
-                                        .addComponent(rbNombreRegistrar)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(rbAutorRegistrar)
-                                        .addGap(0, 0, Short.MAX_VALUE))
-                                    .addComponent(txtBuscar))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnAgregarLibro))
-                            .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(lblCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(cmbClientes, javax.swing.GroupLayout.PREFERRED_SIZE, 377, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cmbClientes, javax.swing.GroupLayout.PREFERRED_SIZE, 377, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(lblFechaVen, javax.swing.GroupLayout.DEFAULT_SIZE, 152, Short.MAX_VALUE)
-                            .addComponent(dtcFechaVencimiento, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                            .addComponent(dtcFechaVencimiento, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlRegistraPrestamoLayout.createSequentialGroup()
+                        .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(pnlRegistraPrestamoLayout.createSequentialGroup()
+                                .addComponent(rbNombreRegistrar)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(rbAutorRegistrar)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addComponent(txtBuscar))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnAgregarLibro)
+                        .addGap(201, 201, 201)))
                 .addContainerGap(32, Short.MAX_VALUE))
             .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(pnlRegistraPrestamoLayout.createSequentialGroup()
@@ -483,6 +525,128 @@ public class PnlPrestamo extends javax.swing.JPanel {
             }        
         }
     }//GEN-LAST:event_txtBuscarKeyReleased
+
+    private void btnAgregarLibroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarLibroActionPerformed
+        // 1. Verificar si seleccionó un libro
+        int filaSel = tblLibro.getSelectedRow();
+        if (filaSel == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un libro de la lista de disponibles.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // 2. Obtener modelos y convertir índices (por el filtro)
+        int filaModelo = tblLibro.convertRowIndexToModel(filaSel);
+        DefaultTableModel modeloDisponibles = (DefaultTableModel) tblLibro.getModel();
+        DefaultTableModel modeloPrestar = (DefaultTableModel) tblLibroPrestar.getModel();
+
+        // 3. Obtener datos del libro seleccionado
+        // Índices: 0:ID, 1:NOMBRE, 2:AUTOR, 3:EDITORIAL, 4:CATEGORIA, 5:COPIAS
+        long idLibro = Long.parseLong(modeloDisponibles.getValueAt(filaModelo, 0).toString());
+        String nombreLibro = modeloDisponibles.getValueAt(filaModelo, 1).toString();
+        String autorLibro = modeloDisponibles.getValueAt(filaModelo, 2).toString();
+        String editorial = modeloDisponibles.getValueAt(filaModelo, 3).toString();
+        String categoria = modeloDisponibles.getValueAt(filaModelo, 4).toString();
+        int stockActual = Integer.parseInt(modeloDisponibles.getValueAt(filaModelo, 5).toString());
+
+        // 4. Validar Stock
+        if (stockActual <= 0) {
+            JOptionPane.showMessageDialog(this, "No hay copias disponibles de este libro.", "Sin Stock", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // 5. Validar que NO esté ya en el carrito (Restricción de 1 solo ejemplar)
+        for (int i = 0; i < modeloPrestar.getRowCount(); i++) {
+            long idEnCarrito = Long.parseLong(modeloPrestar.getValueAt(i, 0).toString());
+            if (idEnCarrito == idLibro) {
+                JOptionPane.showMessageDialog(this, "Ya has agregado este libro a la lista.\nSolo se permite un ejemplar por préstamo.", "Libro Duplicado", JOptionPane.WARNING_MESSAGE);
+                return; // Salimos sin hacer nada
+            }
+        }
+
+        // 6. Agregar al carrito (Cantidad siempre es 1)
+        // Columnas Carrito: 0:ID, 1:NOMBRE, 2:AUTOR, 3:EDITORIAL, 4:CATEGORIA, 5:CANTIDAD
+        modeloPrestar.addRow(new Object[]{idLibro, nombreLibro, autorLibro, editorial, categoria, 1});
+
+        // 7. Restar 1 al stock visualmente
+        modeloDisponibles.setValueAt(stockActual - 1, filaModelo, 5);
+    }//GEN-LAST:event_btnAgregarLibroActionPerformed
+
+    private void btnQuitarLibroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuitarLibroActionPerformed
+        int filaSel = tblLibroPrestar.getSelectedRow();
+        if (filaSel == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un libro de la lista 'A Prestar' para quitarlo.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        DefaultTableModel modeloPrestar = (DefaultTableModel) tblLibroPrestar.getModel();
+        DefaultTableModel modeloDisponibles = (DefaultTableModel) tblLibro.getModel();
+
+        // 1. Obtener ID del libro que se va a quitar
+        long idLibro = Long.parseLong(modeloPrestar.getValueAt(filaSel, 0).toString());
+
+        // 2. Eliminar la fila del carrito
+        modeloPrestar.removeRow(filaSel);
+
+        // 3. Devolver el stock a la tabla de arriba
+        // Buscamos el libro en la tabla de disponibles para sumarle 1
+        for (int i = 0; i < modeloDisponibles.getRowCount(); i++) {
+            long idDisp = Long.parseLong(modeloDisponibles.getValueAt(i, 0).toString());
+            if (idDisp == idLibro) {
+                int stockActual = Integer.parseInt(modeloDisponibles.getValueAt(i, 5).toString());
+                modeloDisponibles.setValueAt(stockActual + 1, i, 5);
+                break;
+            }
+        }
+    }//GEN-LAST:event_btnQuitarLibroActionPerformed
+
+    private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
+        // Verificar si el usuario realmente quiere limpiar
+        int confirmacion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Está seguro de que desea limpiar todos los campos del formulario?",
+                "Confirmar Limpieza",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        // Si dice que SÍ, procedemos a limpiar
+        if (confirmacion == JOptionPane.YES_OPTION) {
+            limpiarFormularioRegistro();
+        }
+    }//GEN-LAST:event_btnLimpiarActionPerformed
+
+    private void btnRegistrarPrestamoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarPrestamoActionPerformed
+        // 1. Obtener Cliente seleccionado del ComboBox
+        Object clienteSeleccionado = cmbClientes.getSelectedItem();
+        // 2. Obtener Fecha de Vencimiento del JDateChooser
+        LocalDate fechaVenc = null;
+        if (dtcFechaVencimiento.getDate() != null) {
+            // Convertir Date (antiguo) a LocalDate (moderno)
+            fechaVenc = dtcFechaVencimiento.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        }
+        // 3. Obtener el modelo de la tabla "Carrito" (Libros a Prestar)
+        DefaultTableModel modeloPrestar = (DefaultTableModel) tblLibroPrestar.getModel();
+        // 4. LLAMADA AL CONTROLADOR
+        // Le pasamos los datos crudos, el controlador se encarga de validar la lógica de negocio
+        String msj = ctrPrestamo.registrarPrestamo(clienteSeleccionado, fechaVenc, modeloPrestar);
+        // 5. Manejar la respuesta
+        if (msj.contains("ERROR")) {
+            // Si algo falló (validación o base de datos), mostramos error
+            JOptionPane.showMessageDialog(this, msj, "Error de Registro", JOptionPane.ERROR_MESSAGE);
+        } else {
+            // Si fue exitoso
+            JOptionPane.showMessageDialog(this, msj, "Registro Exitoso", JOptionPane.INFORMATION_MESSAGE);
+            
+            // Recargamos todo para:
+            // - Limpiar el formulario
+            // - Actualizar el stock en la tabla de libros disponibles
+            // - Mostrar el nuevo préstamo en la tabla de consultas
+            cargarDatosIniciales(); 
+            
+            // Opcional: Cambiar automáticamente a la pestaña de consultas para ver el préstamo creado
+            tbpBackGround.setSelectedIndex(1); 
+        }
+    }//GEN-LAST:event_btnRegistrarPrestamoActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

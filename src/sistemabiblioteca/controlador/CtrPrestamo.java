@@ -21,68 +21,69 @@ public class CtrPrestamo {
     }
     
     public String registrarPrestamo(Object clienteSeleccionado, LocalDate fechaVencimiento, DefaultTableModel dtmDetalles){
-        String msj;
-        int idCliente;
-        
-        //Validacion de Cliente
-        if( clienteSeleccionado == null || clienteSeleccionado.toString().equalsIgnoreCase("Seleccione")){
-            msj = "ERROR --> DEBE SELECCIONAR UN CLIENTE";
-            System.err.println(msj);
-            return msj;
+        // 1. Validar Cliente
+        if(clienteSeleccionado == null || clienteSeleccionado.toString().equalsIgnoreCase("Seleccione") || clienteSeleccionado.toString().trim().isEmpty()){
+            return "ERROR --> DEBE SELECCIONAR UN CLIENTE";
         }
         
+        long idCliente;
         try{
+            // Parseamos el ID del cliente de la cadena "ID - CEDULA - NOMBRE"
             String[] parts = clienteSeleccionado.toString().split(" - ");
-            idCliente = Integer.parseInt(parts[0]);
+            idCliente = Long.parseLong(parts[0]);
         } catch (Exception e){
-            msj = "ERROR --> CLIENTE SELECCIONADO NO VÁLIDO";
-            System.err.println(msj);
-            return msj;
+            return "ERROR --> CLIENTE SELECCIONADO NO VÁLIDO";
         }
         
-        // Validacion de Fecha
-        if(fechaVencimiento == null){
-            msj = "ERROR --> DEBE SELECCIONAR UNA FECHA DE VENCIMIENTO";
-            System.err.println(msj);
-            return msj;
+        // 2. Validar Fecha
+        if(fechaVencimiento == null) {
+             return "ERROR --> DEBE SELECCIONAR UNA FECHA DE VENCIMIENTO";
         }
         if(!fechaVencimiento.isAfter(LocalDate.now())) {
-            msj = "ERROR --> FECHA VENCIMIENTO NO PUEDE SER IGUAL O ANTERIOR A LA FECHA ACTUAL";
-            System.err.println(msj);
-            return msj;
+            return "ERROR --> LA FECHA DE VENCIMIENTO DEBE SER MAYOR A LA FECHA ACTUAL";
         }
         
-        //Validacion de Libros
+        // 3. Validar Carrito
         if (dtmDetalles.getRowCount() == 0) {
-            msj = "ERROR --> DEBE AGREGAR AL MENOS UN LIBRO AL PRÉSTAMO";
-            System.err.println(msj);
-            return msj;
+            return "ERROR --> DEBE AGREGAR AL MENOS UN LIBRO AL PRÉSTAMO";
         }
         
+        // 4. Crear Objeto Prestamo
         Prestamo prestamo = new Prestamo();
-        prestamo.setIdCliente(idCliente);
+        prestamo.setIdCliente((int)idCliente); // Casteo seguro a int si tu modelo usa int
         prestamo.setFechaVencimiento(fechaVencimiento);
         prestamo.setEstado("PENDIENTE");
         prestamo.setHayMulta(false);
         
+        // 5. Procesar Detalles (AQUÍ ESTABA EL ERROR)
         List<DetallePrestamo> detalles = new ArrayList<>();
-        for(int i = 0; i <dtmDetalles.getRowCount(); i++ ){
-            int idLibro = (Integer) dtmDetalles.getValueAt(i, 0);
-            String nombreLibro = (String) dtmDetalles.getValueAt(i, 1);
-            int cantidad = (int) dtmDetalles.getValueAt(i, 2);
-            detalles.add(new DetallePrestamo(idLibro,cantidad,nombreLibro));
+        
+        for(int i = 0; i < dtmDetalles.getRowCount(); i++ ){
+            try {
+                // FORMA SEGURA: Obtener como String y luego parsear
+                // Esto evita el ClassCastException Long -> Integer
+                String idStr = dtmDetalles.getValueAt(i, 0).toString();
+                String nomStr = dtmDetalles.getValueAt(i, 1).toString();
+                String cantStr = dtmDetalles.getValueAt(i, 5).toString(); // Columna 5 es Cantidad
+                
+                int idLibro = (int) Long.parseLong(idStr); // Parseamos a Long y casteamos a int
+                int cantidad = Integer.parseInt(cantStr);
+                
+                detalles.add(new DetallePrestamo(idLibro, cantidad, nomStr));
+                
+            } catch (Exception e) {
+                System.err.println("ERROR AL LEER DETALLE DE TABLA: " + e.getMessage());
+                return "ERROR INTERNO AL PROCESAR LIBROS (FILA " + (i+1) + ")";
+            }
         }
         prestamo.setDetalles(detalles);
         
+        // 6. Guardar en BD
         if(daoPrestamo.insertPrestamo(prestamo)){
-            msj = "PRÉSTAMO REGISTRADO EXITOSAMENTE";
-            System.out.println(msj);
+            return "PRÉSTAMO REGISTRADO EXITOSAMENTE";
         } else {
-            msj = "ERROR --> NO SE PUDO REGISTRAR EN BASE DE DATOS";
-            System.err.println(msj);
+            return "ERROR --> NO SE PUDO REGISTRAR EL PRÉSTAMO EN LA BASE DE DATOS";
         }
-        
-        return msj;
     }
 
     public String finalizarPrestamo(String idPrestamo, boolean hayMulta){

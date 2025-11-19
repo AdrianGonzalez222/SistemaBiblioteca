@@ -18,8 +18,11 @@ import sistemabiblioteca.modelo.Prestamo;
 public class DaoPrestamo {
     
     public boolean insertPrestamo(Prestamo prestamo){
-        // Inserta el préstamo y sus detalles en una transacción
-        String sqlPrestamo = "INSERT INTO prestamo (idCliente, idUsuario, fechaVencimiento, estado, hayMulta) VALUES (?,?,?,?,?)";
+        
+        // 1. INSERT ajustado a tu imagen: idCliente, fechaVencimiento, estado, hayMulta
+        // (fechaPrestamo se llena sola por defecto en BD)
+        String sqlPrestamo = "INSERT INTO prestamo (idCliente, fechaVencimiento, estado, hayMulta) VALUES (?,?,?,?)";
+        
         String sqlDetalle = "INSERT INTO prestamo_libro (idPrestamo, idLibro, cantidad) VALUES (?,?,?)";
         String sqlUpdateLibro = "UPDATE libro SET copias = copias - ? WHERE id=?";
         
@@ -32,12 +35,11 @@ public class DaoPrestamo {
             PreparedStatement psDetalle = conn.prepareStatement(sqlDetalle);
             PreparedStatement psUpdateLibro = conn.prepareStatement(sqlUpdateLibro);
             
-            // Cabecera del préstamo
+            // Asignar valores (4 parámetros)
             psPrestamo.setLong(1, prestamo.getIdCliente());
-            psPrestamo.setLong(2, 1); // ID Usuario por defecto (cámbialo si tienes login real)
-            psPrestamo.setObject(3, prestamo.getFechaVencimiento());
-            psPrestamo.setString(4, prestamo.getEstado());
-            psPrestamo.setBoolean(5, false); // Al crear no hay multa
+            psPrestamo.setObject(2, prestamo.getFechaVencimiento());
+            psPrestamo.setString(3, prestamo.getEstado());
+            psPrestamo.setBoolean(4, false); // Al crear, hayMulta es 0 (false)
             
             psPrestamo.executeUpdate();
             
@@ -49,15 +51,14 @@ public class DaoPrestamo {
                 throw new SQLException("No se pudo obtener el ID del préstamo.");
             }
             
-            // Detalles y Actualización de Stock
+            // Detalles de libros
             for (DetallePrestamo detalle : prestamo.getDetalles()) {
-                // Insertar en prestamo_libro
                 psDetalle.setLong(1, idPrestamo); 
                 psDetalle.setLong(2, detalle.getIdLibro()); 
                 psDetalle.setInt(3, detalle.getCantidad());
                 psDetalle.addBatch();
                 
-                // Restar stock en libro
+                // Restar stock
                 psUpdateLibro.setInt(1, detalle.getCantidad());
                 psUpdateLibro.setLong(2, detalle.getIdLibro()); 
                 psUpdateLibro.addBatch();
@@ -66,10 +67,11 @@ public class DaoPrestamo {
             psDetalle.executeBatch();
             psUpdateLibro.executeBatch();
             
-            conn.commit(); // Confirmar cambios
+            conn.commit(); // Confirmar
             psDetalle.close();
             psUpdateLibro.close();
             
+            System.out.println("PRÉSTAMO INSERTADO --> ID: " + idPrestamo);
             return true;
             
         } catch (SQLException e) {
@@ -154,7 +156,7 @@ public class DaoPrestamo {
     public List<Object[]> selectPrestamos(String estado){
         List<Object[]> lista = new ArrayList<>();
         String sql = """
-                     SELECT p.id, c.nombres, p.fechaPrestamo, p.fechaVencimiento, p.fechaDevolucion, p.hayMulta
+                     SELECT p.id, c.nombres, c.apellidos, p.fechaPrestamo, p.fechaVencimiento, p.fechaDevolucion, p.estado, p.hayMulta
                      FROM prestamo p
                      JOIN cliente c ON p.idCliente = c.id
                      WHERE p.estado = ?
@@ -166,13 +168,14 @@ public class DaoPrestamo {
             
             try(ResultSet rs = ps.executeQuery()){
                 while (rs.next()){
-                    Object[] fila = new Object[6];
+                    Object[] fila = new Object[7];
                     fila[0] = rs.getLong("id"); // getLong
-                    fila[1] = rs.getString("nombres");
+                    fila[1] = rs.getString("nombres") + " " + rs.getString("apellidos");
                     fila[2] = rs.getObject("fechaPrestamo");
                     fila[3] = rs.getObject("fechaVencimiento");
                     fila[4] = rs.getObject("fechaDevolucion");
-                    fila[5] = rs.getBoolean("hayMulta") ? "NO APLICA" : "MULTA PREPARADA";
+                    fila[5] = rs.getObject("estado");
+                    fila[6] = rs.getBoolean("hayMulta") ? "MULTA PREPARADA" : "NO APLICA";
                     lista.add(fila);
                 }
             }
