@@ -45,30 +45,19 @@ public class PnlPrestamo extends javax.swing.JPanel {
         cmbMulta.addItem("MULTA PREPARADA");
         
         
-        // --- CONFIGURACIÓN DE TABLAS ---
-        
-        // 1. Tabla de Libros Disponibles (Con ID oculto)
-        tblLibro.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
-            new String [] {"ID", "NOMBRE LIBRO", "AUTOR", "EDITORIAL", "CATEGORIA", "COPIAS"}
-        ) {
-            public boolean isCellEditable(int r, int c) { return false; }
-        });
         ocultarColumnaID(tblLibro);
-
-        // 2. Tabla de Carrito (Con ID oculto y mismos campos)
-        tblLibroPrestar.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
-            new String [] {"ID", "NOMBRE LIBRO", "AUTOR", "EDITORIAL", "CATEGORIA", "CANTIDAD"}
-        ) {
-            public boolean isCellEditable(int r, int c) { return false; }
-        });
         ocultarColumnaID(tblLibroPrestar);
-        
-        // 3. Tabla de Préstamos (Pendientes)
         ocultarColumnaID(tblClientes);
+        
+        setDetallesVisible(false);
     }
     
+    private void setDetallesVisible(boolean visible){
+        jScrollPane4.setVisible(visible);       // Tabla de libros
+        lblMulta.setVisible(visible);           // Etiqueta Multa
+        cmbMulta.setVisible(visible);           // Combo Multa
+        btnFinalizarPrestamo.setVisible(visible); // Botón Finalizar
+    }
     
     private void ocultarColumnaID(javax.swing.JTable tabla) {
         if (tabla.getColumnModel().getColumnCount() > 0) {
@@ -95,7 +84,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
         // Cargar Préstamos Reales
         DefaultTableModel modeloPrestamos = (DefaultTableModel) tblClientes.getModel();
         modeloPrestamos.setRowCount(0);
-        Object[][] prestamos = ctrPrestamo.listaPrestamos("PENDIENTE");
+        Object[][] prestamos = ctrPrestamo.listaPrestamos("TODOS");
         for (Object[] fila : prestamos) modeloPrestamos.addRow(fila);
     }
     
@@ -109,7 +98,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
         dtcFechaVencimiento.setDate(null);
         
         // 3. Limpiar Búsqueda
-        txtBuscar.setText("");
+        txtBuscarLibro.setText("");
         
         // 4. Vaciar la tabla de "Libros a Prestar" (El carrito)
         DefaultTableModel modeloPrestar = (DefaultTableModel) tblLibroPrestar.getModel();
@@ -126,10 +115,44 @@ public class PnlPrestamo extends javax.swing.JPanel {
     }
 
     private void limpiarFormularioConsulta() {
-        txtBusqueda.setText("");
+        txtBuscarCliente.setText("");
         dtcFechaPrestamo.setDate(null);
         if (cmbMulta.getItemCount() > 0) cmbMulta.setSelectedIndex(0);
+        
         ((DefaultTableModel) tblLibrosConsultar.getModel()).setRowCount(0);
+        
+        TableRowSorter<DefaultTableModel> sorter = (TableRowSorter<DefaultTableModel>) tblClientes.getRowSorter();
+        if (sorter != null) sorter.setRowFilter(null);
+        
+        // Ocultar componentes nuevamente
+        setDetallesVisible(false);
+        tblClientes.clearSelection(); // Quitar selección de la tabla principal
+    }
+    
+    private void filtrarTabla(javax.swing.JTable tabla, javax.swing.JTextField txt, int columnaIndice) {
+        // 1. Obtener el modelo
+        DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
+        String textoFiltro = txt.getText().trim();
+        
+        // 2. Crear o recuperar el Sorter
+        TableRowSorter<DefaultTableModel> sorter = (TableRowSorter<DefaultTableModel>) tabla.getRowSorter();
+        if (sorter == null) {
+            sorter = new TableRowSorter<>(modelo);
+            tabla.setRowSorter(sorter);
+        }
+
+        // 3. Aplicar filtro
+        if (textoFiltro.isEmpty()) {
+            sorter.setRowFilter(null);
+        } else {
+            try {
+                // "^(?i)" busca al inicio, ignorando mayúsculas
+                RowFilter<DefaultTableModel, Object> rf = RowFilter.regexFilter("^(?i)" + textoFiltro, columnaIndice);
+                sorter.setRowFilter(rf);
+            } catch (java.util.regex.PatternSyntaxException e) {
+                sorter.setRowFilter(null);
+            }
+        }
     }
     
     @SuppressWarnings("unchecked")
@@ -148,7 +171,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
         jScrollPane1 = new javax.swing.JScrollPane();
         tblLibro = new javax.swing.JTable();
         btnAgregarLibro = new javax.swing.JButton();
-        txtBuscar = new javax.swing.JTextField();
+        txtBuscarLibro = new javax.swing.JTextField();
         rbNombreRegistrar = new javax.swing.JRadioButton();
         rbAutorRegistrar = new javax.swing.JRadioButton();
         dtcFechaVencimiento = new com.toedter.calendar.JDateChooser();
@@ -163,7 +186,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         rbCedulaConsultar = new javax.swing.JRadioButton();
         rbNombreConsultar = new javax.swing.JRadioButton();
-        txtBusqueda = new javax.swing.JTextField();
+        txtBuscarCliente = new javax.swing.JTextField();
         lblFechaPrestamo = new javax.swing.JLabel();
         dtcFechaPrestamo = new com.toedter.calendar.JDateChooser();
         jScrollPane3 = new javax.swing.JScrollPane();
@@ -217,9 +240,9 @@ public class PnlPrestamo extends javax.swing.JPanel {
             }
         });
 
-        txtBuscar.addKeyListener(new java.awt.event.KeyAdapter() {
+        txtBuscarLibro.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent evt) {
-                txtBuscarKeyReleased(evt);
+                txtBuscarLibroKeyReleased(evt);
             }
         });
 
@@ -307,7 +330,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(rbAutorRegistrar)
                                 .addGap(0, 0, Short.MAX_VALUE))
-                            .addComponent(txtBuscar))
+                            .addComponent(txtBuscarLibro))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnAgregarLibro)
                         .addGap(201, 201, 201)))
@@ -338,7 +361,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
                     .addComponent(rbAutorRegistrar))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnlRegistraPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtBuscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtBuscarLibro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnAgregarLibro))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -371,26 +394,37 @@ public class PnlPrestamo extends javax.swing.JPanel {
         rbNombreConsultar.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         rbNombreConsultar.setText("Nombre");
 
+        txtBuscarCliente.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtBuscarClienteKeyReleased(evt);
+            }
+        });
+
         lblFechaPrestamo.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblFechaPrestamo.setText("Fecha de Prestamo");
 
         tblClientes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null}
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "Cedula", "Cliente", "Fecha_Prestamo", "Fecha_Vencimiento", "Fecha_Devolucion", "Estado", "Multa"
+                "ID", "Cedula", "Cliente", "Fecha_Prestamo", "Fecha_Vencimiento", "Fecha_Devolucion", "Estado", "Multa"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false, false
+                false, false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
+            }
+        });
+        tblClientes.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblClientesMouseClicked(evt);
             }
         });
         jScrollPane3.setViewportView(tblClientes);
@@ -421,6 +455,11 @@ public class PnlPrestamo extends javax.swing.JPanel {
         jScrollPane4.setViewportView(tblLibrosConsultar);
 
         btnFinalizarPrestamo.setText("FINALIZAR PRESTAMO");
+        btnFinalizarPrestamo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnFinalizarPrestamoActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout pnlConsultaPrestamoLayout = new javax.swing.GroupLayout(pnlConsultaPrestamo);
         pnlConsultaPrestamo.setLayout(pnlConsultaPrestamoLayout);
@@ -451,7 +490,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
                     .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 594, Short.MAX_VALUE)
                     .addComponent(jScrollPane4)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlConsultaPrestamoLayout.createSequentialGroup()
-                        .addComponent(txtBusqueda, javax.swing.GroupLayout.PREFERRED_SIZE, 251, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtBuscarCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 251, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(pnlConsultaPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblFechaPrestamo, javax.swing.GroupLayout.PREFERRED_SIZE, 138, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -474,7 +513,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
                             .addComponent(rbCedulaConsultar)
                             .addComponent(rbNombreConsultar))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtBusqueda, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(txtBuscarCliente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -503,28 +542,12 @@ public class PnlPrestamo extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtBuscarKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBuscarKeyReleased
-        String texto = txtBuscar.getText().trim();
-        DefaultTableModel modelo = (DefaultTableModel) tblLibro.getModel();
-        TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(modelo);
-        tblLibro.setRowSorter(sorter);
-        if (texto.isEmpty()) {
-            sorter.setRowFilter(null);
-        } else {
-            // 1:Nombre, 2:Autor
-            int columnaBuscar = rbNombreRegistrar.isSelected() ? 1 : 2;
-            try {
-                // Explicación del filtro: "^(?i)"
-                // ^    -> Busca desde el inicio de la palabra (ej: "Ma" encuentra "Maria" pero no "Omar")
-                // (?i) -> Ignora mayúsculas y minúsculas (ej: "a" encuentra "A")
-                RowFilter<DefaultTableModel, Object> filtro = RowFilter.regexFilter("^(?i)" + texto, columnaBuscar);
-                sorter.setRowFilter(filtro);
-            } catch (java.util.regex.PatternSyntaxException e) {
-                // Si hay caracteres inválidos, no filtramos nada para evitar errores
-                sorter.setRowFilter(null);
-            }        
-        }
-    }//GEN-LAST:event_txtBuscarKeyReleased
+    private void txtBuscarLibroKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBuscarLibroKeyReleased
+        
+        int columnaBuscar = rbNombreRegistrar.isSelected() ? 1 : 2;
+        filtrarTabla(tblLibro,txtBuscarLibro,columnaBuscar);
+        
+    }//GEN-LAST:event_txtBuscarLibroKeyReleased
 
     private void btnAgregarLibroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarLibroActionPerformed
         // 1. Verificar si seleccionó un libro
@@ -648,6 +671,61 @@ public class PnlPrestamo extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_btnRegistrarPrestamoActionPerformed
 
+    private void txtBuscarClienteKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBuscarClienteKeyReleased
+        int columnaBuscar = rbCedulaConsultar.isSelected() ? 1 : 2;
+        filtrarTabla(tblClientes,txtBuscarCliente,columnaBuscar);
+    }//GEN-LAST:event_txtBuscarClienteKeyReleased
+
+    private void btnFinalizarPrestamoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFinalizarPrestamoActionPerformed
+        int filaSel = tblClientes.getSelectedRow();
+        if (filaSel == -1) {
+            JOptionPane.showMessageDialog(this, "SELECCIONE UN PRÉSTAMO PARA FINALIZAR", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        int filaModelo = tblClientes.convertRowIndexToModel(filaSel);
+        String idPrestamo = tblClientes.getModel().getValueAt(filaModelo, 0).toString();
+        boolean hayMulta = cmbMulta.getSelectedItem().toString().equalsIgnoreCase("MULTA PREPARADA"); // O "SI", según como llenes tu combo
+
+        int confirm = JOptionPane.showConfirmDialog(this, "¿DESEA FINALIZAR EL PRÉSTAMO?", "Confirmar Devolución", JOptionPane.YES_NO_OPTION);
+        
+        if (confirm == JOptionPane.YES_OPTION) {
+            String msj = ctrPrestamo.finalizarPrestamo(idPrestamo, hayMulta);
+            
+            JOptionPane.showMessageDialog(this, msj);
+            
+            if (!msj.contains("ERROR")) {
+                cargarDatosIniciales();
+            }
+        }
+    }//GEN-LAST:event_btnFinalizarPrestamoActionPerformed
+
+    private void tblClientesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblClientesMouseClicked
+        int filaSel = tblClientes.getSelectedRow();
+        if (filaSel == -1) return;
+        
+        int filaModelo = tblClientes.convertRowIndexToModel(filaSel);
+        long idPrestamo = Long.parseLong(tblClientes.getModel().getValueAt(filaModelo, 0).toString());
+        
+        // 1. Limpiar tabla de detalles
+        DefaultTableModel modeloDetalle = (DefaultTableModel) tblLibrosConsultar.getModel();
+        modeloDetalle.setRowCount(0); 
+        cmbMulta.setSelectedIndex(0);
+
+        // 2. Pedir datos al controlador
+        Object[][] detalles = ctrPrestamo.listaDetallesPrestamo(idPrestamo);
+
+        // 3. Llenar tabla
+        if (detalles != null) {
+            for (Object[] fila : detalles) {
+                modeloDetalle.addRow(fila);
+            }
+        }
+        
+        // 4. ¡MOSTRAR LOS COMPONENTES!
+        setDetallesVisible(true);
+    }//GEN-LAST:event_tblClientesMouseClicked
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAgregarLibro;
@@ -685,7 +763,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
     private javax.swing.JTable tblLibroPrestar;
     private javax.swing.JTable tblLibrosConsultar;
     private javax.swing.JTabbedPane tbpBackGround;
-    private javax.swing.JTextField txtBuscar;
-    private javax.swing.JTextField txtBusqueda;
+    private javax.swing.JTextField txtBuscarCliente;
+    private javax.swing.JTextField txtBuscarLibro;
     // End of variables declaration//GEN-END:variables
 }

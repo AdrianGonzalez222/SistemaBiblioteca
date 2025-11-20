@@ -114,7 +114,6 @@ public class CtrPrestamo {
         return msj;
     }
     
-    
     public DefaultComboBoxModel<String> comboClientes() {
         List<Object[]> clientes = daoPrestamo.selectClientesActivos();
         DefaultComboBoxModel<String> modelo = new DefaultComboBoxModel<>();
@@ -148,10 +147,10 @@ public class CtrPrestamo {
         List<Object[]> prestamos = daoPrestamo.selectPrestamos(estado);
 
         if (prestamos == null || prestamos.isEmpty()) {
-            return new Object[0][7];
+            return new Object[0][8];
         }
 
-        Object[][] datos = new Object[prestamos.size()][7];
+        Object[][] datos = new Object[prestamos.size()][8];
         for (int i = 0; i < prestamos.size(); i++) {
             datos[i] = prestamos.get(i);
         }
@@ -161,9 +160,9 @@ public class CtrPrestamo {
     public Object[][] listaDetallesPrestamo(long idPrestamo) {
         List<Object[]> lista = daoPrestamo.selectDetallesPrestamo(idPrestamo);
         if (lista == null || lista.isEmpty()) {
-            return new Object[0][0];
+            return new Object[0][5];
         }
-        Object[][] datos = new Object[lista.size()][3];
+        Object[][] datos = new Object[lista.size()][5];
         for (int i=0; i<lista.size(); i++) { 
             datos[i] = lista.get(i);
         }

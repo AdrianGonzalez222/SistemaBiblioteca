@@ -156,26 +156,42 @@ public class DaoPrestamo {
     public List<Object[]> selectPrestamos(String estado){
         List<Object[]> lista = new ArrayList<>();
         String sql = """
-                     SELECT p.id, c.nombres, c.apellidos, p.fechaPrestamo, p.fechaVencimiento, p.fechaDevolucion, p.estado, p.hayMulta
+                     SELECT p.id, c.nombres, c.cedula, p.fechaPrestamo, p.fechaVencimiento, p.fechaDevolucion, p.estado, p.hayMulta
                      FROM prestamo p
                      JOIN cliente c ON p.idCliente = c.id
-                     WHERE p.estado = ?
-                     ORDER BY p.fechaPrestamo DESC
                      """;
         
+        // 2. Condición Dinámica: Solo agregamos el filtro si NO es "TODOS"
+        if (!estado.equalsIgnoreCase("TODOS")) {
+            sql += " WHERE p.estado = ? ";
+        }
+        
+        // 3. Agregamos el ordenamiento al final
+        sql += " ORDER BY p.fechaPrestamo DESC";
+        
         try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)){
-            ps.setString(1,estado);
+            // 4. Solo seteamos el parámetro si la condición entró en el IF de arriba
+            if (!estado.equalsIgnoreCase("TODOS")) {
+                ps.setString(1, estado);
+            }
             
             try(ResultSet rs = ps.executeQuery()){
                 while (rs.next()){
-                    Object[] fila = new Object[7];
+                    Object[] fila = new Object[8];
                     fila[0] = rs.getLong("id"); // getLong
-                    fila[1] = rs.getString("nombres") + " " + rs.getString("apellidos");
-                    fila[2] = rs.getObject("fechaPrestamo");
-                    fila[3] = rs.getObject("fechaVencimiento");
-                    fila[4] = rs.getObject("fechaDevolucion");
-                    fila[5] = rs.getObject("estado");
-                    fila[6] = rs.getBoolean("hayMulta") ? "MULTA PREPARADA" : "NO APLICA";
+                    fila[1] = rs.getString("cedula");
+                    fila[2] = rs.getString("nombres");
+                    fila[3] = rs.getObject("fechaPrestamo");
+                    fila[4] = rs.getObject("fechaVencimiento");
+                    
+                    Object fechaDev = rs.getObject("fechaDevolucion");
+                    if(fechaDev == null){
+                        fila[5] = "SIN ASIGNAR";
+                    } else {
+                        fila[5] =fechaDev;
+                    }
+                    fila[6] = rs.getObject("estado");
+                    fila[7] = rs.getBoolean("hayMulta") ? "MULTA PREPARADA" : "NO APLICA";
                     lista.add(fila);
                 }
             }
@@ -189,7 +205,7 @@ public class DaoPrestamo {
     public List<Object[]> selectDetallesPrestamo(long idPrestamo) { // long
         List<Object[]> lista = new ArrayList<>();
         String sql = """
-            SELECT l.nombre, l.autor, pl.cantidad
+            SELECT l.nombre, l.autor, l.editorial, l.categoria, pl.cantidad
             FROM prestamo_libro pl
             JOIN libro l ON pl.idLibro = l.id
             WHERE pl.idPrestamo = ?
@@ -200,10 +216,12 @@ public class DaoPrestamo {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Object[] fila = new Object[3];
+                    Object[] fila = new Object[5];
                     fila[0] = rs.getString("nombre");
                     fila[1] = rs.getString("autor");
-                    fila[2] = rs.getInt("cantidad");
+                    fila[2] = rs.getString("editorial"); // Nuevo
+                    fila[3] = rs.getString("categoria"); // Nuevo
+                    fila[4] = rs.getInt("cantidad");
                     lista.add(fila);
                 }
             }
