@@ -19,7 +19,6 @@ public class CtrCliente {
         this.daoCliente = new DaoCliente();
     }
 
-    
     public String guardarCliente(String nombres, String apellidos, String cedula, String correo, String telefono, String direccion) {
         String msj;
 
@@ -41,21 +40,21 @@ public class CtrCliente {
             return msj;
         }
 
-        if (daoCliente.existeCedula(cedula.trim(), 0)) { 
+        if (daoCliente.existeCedula(cedula.trim(), 0)) {
             msj = "ERROR --> Ya existe un cliente registrado con esa cédula.";
             System.err.println(msj);
             return msj;
         }
-        
+
         Cliente cliente = new Cliente();
         cliente.setNombres(nombres.trim());
         cliente.setApellidos(apellidos.trim());
         cliente.setCedula(cedula.trim());
-        cliente.setCorreo(correo != null ? correo.trim() : ""); 
+        cliente.setCorreo(correo != null ? correo.trim() : "");
         cliente.setTelefono(telefono != null ? telefono.trim() : "");
         cliente.setDireccion(direccion != null ? direccion.trim() : "");
         cliente.setEstado(true);
-        
+
         if(daoCliente.agregarCliente(cliente)){
             msj = "Cliente Guardado\n" + cliente.getCedula()+cliente.getApellidos();
             System.out.println(msj);
@@ -65,11 +64,11 @@ public class CtrCliente {
         }
         return msj;
     }
-    
+
     public String actualizarCliente(String idStr, String nombres, String apellidos, String cedula, String correo, String telefono, String direccion) {
         String msj;
         int id;
-        
+
         try {
             if (idStr == null || idStr.trim().isEmpty()) {
                 return "ERROR --> ID de cliente no encontrado. No se puede actualizar.";
@@ -82,12 +81,12 @@ public class CtrCliente {
         if (nombres == null || nombres.trim().isEmpty() || apellidos == null || apellidos.trim().isEmpty()) {
             return "ERROR --> Nombre y Apellido no pueden estar vacíos.";
         }
-        
+
         if (cedula == null || cedula.trim().isEmpty()) {
             return "ERROR --> La cédula no puede estar vacía.";
         }
 
-        if (daoCliente.existeCedula(cedula.trim(), id)) { 
+        if (daoCliente.existeCedula(cedula.trim(), id)) {
             msj = "ERROR --> Ya existe un cliente registrado con esa cédula.";
             System.err.println(msj);
             return msj;
@@ -102,7 +101,7 @@ public class CtrCliente {
         cliente.setTelefono(telefono != null ? telefono.trim() : "");
         cliente.setDireccion(direccion != null ? direccion.trim() : "");
 
-        if (daoCliente.actualizarCliente(cliente)) { 
+        if (daoCliente.actualizarCliente(cliente)) {
             msj = "✅ CLIENTE ACTUALIZADO CORRECTAMENTE\n" + cliente.toString();
             System.out.println(msj);
         } else {
@@ -112,31 +111,69 @@ public class CtrCliente {
 
         return msj;
     }
-    
- 
+
     public Object[][] listaClientes(boolean estado) {
         List<Cliente> clientes = daoCliente.listarClientes(estado);
 
         if (clientes == null || clientes.isEmpty()) {
-            return new Object[0][7]; 
+            return new Object[0][7];
         }
 
         Object[][] datos = new Object[clientes.size()][7];
         for (int i = 0; i < clientes.size(); i++) {
             Cliente cliente = clientes.get(i);
 
-            datos[i][0] = cliente.getId();       
-            datos[i][1] = cliente.getCedula();    
-            datos[i][2] = cliente.getNombres();   
-            datos[i][3] = cliente.getApellidos(); 
-            datos[i][4] = cliente.getCorreo();    
-            datos[i][5] = cliente.getTelefono();  
-            datos[i][6] = cliente.getDireccion(); 
+            datos[i][0] = cliente.getId();
+            datos[i][1] = cliente.getCedula();
+            datos[i][2] = cliente.getNombres();
+            datos[i][3] = cliente.getApellidos();
+            datos[i][4] = cliente.getCorreo();
+            datos[i][5] = cliente.getTelefono();
+            datos[i][6] = cliente.getDireccion();
         }
 
         return datos;
     }
-    
+
+     public Object[][] listaClientesInactivos() {
+        List<Cliente> clientes = daoCliente.listarClienteInactivos();
+
+        if (clientes == null || clientes.isEmpty()) {
+            return new Object[0][7];
+        }
+
+        Object[][] datos = new Object[clientes.size()][7];
+        for (int i = 0; i < clientes.size(); i++) {
+            Cliente c = clientes.get(i);
+            datos[i][0] = c.getId();
+            datos[i][1] = c.getCedula();
+            datos[i][2] = c.getNombres();
+            datos[i][3] = c.getApellidos();
+            datos[i][4] = c.getCorreo();
+            datos[i][5] = c.getTelefono();
+            datos[i][6] = c.getDireccion();
+        }
+
+        return datos;
+    }
+
+    public String restaurarCliente(String idStr) {
+        try {
+            int id = Integer.parseInt(idStr);
+
+            boolean actualizado = daoCliente.actualizarEstadoCliente(id, true);
+
+            if (actualizado) {
+                return "Cliente restaurado correctamente.";
+            } else {
+                return "ERROR: No se pudo restaurar el cliente.";
+            }
+
+        } catch (Exception e) {
+            return "ERROR: " + e.getMessage();
+        }
+    }
+
     public String actualizarEstadoCliente(String idStr, boolean estado) {
         String msj;
         int id;
@@ -151,9 +188,9 @@ public class CtrCliente {
         }
 
         // Llamamos al método del DAO
-        if (daoCliente.eliminarCliente(id, estado)) { 
+        if (daoCliente.eliminarCliente(id, estado)) {
             if (estado) {
-                msj = "✅ CLIENTE RESTAURADO (ALTA LÓGICA)";
+                msj = "✅ CLIENTE RESTAURADO";
             } else {
                 msj = "✅ CLIENTE DADO DE BAJA";
             }
@@ -165,5 +202,38 @@ public class CtrCliente {
 
         return msj;
     }
-    
+
+    public Object[][] buscarClientesPorCedula(String texto) {
+        List<Cliente> clientes = daoCliente.buscarPorCedula(texto);
+        return convertirListaATabla(clientes);
+    }
+
+    public Object[][] buscarClientesPorNombres(String texto) {
+        List<Cliente> clientes = daoCliente.buscarPorNombres(texto);
+        return convertirListaATabla(clientes);
+    }
+
+// Método reutilizable para convertir List<Cliente> a Object[][]
+    private Object[][] convertirListaATabla(List<Cliente> clientes) {
+        if (clientes == null || clientes.isEmpty()) {
+            return new Object[0][7];
+        }
+
+        Object[][] datos = new Object[clientes.size()][7];
+
+        for (int i = 0; i < clientes.size(); i++) {
+            Cliente c = clientes.get(i);
+            datos[i][0] = c.getId();
+            datos[i][1] = c.getCedula();
+            datos[i][2] = c.getNombres();
+            datos[i][3] = c.getApellidos();
+            datos[i][4] = c.getCorreo();
+            datos[i][5] = c.getTelefono();
+            datos[i][6] = c.getDireccion();
+        }
+
+        return datos;
+    }
+
+
 }
