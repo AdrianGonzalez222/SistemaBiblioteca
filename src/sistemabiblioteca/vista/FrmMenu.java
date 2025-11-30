@@ -10,6 +10,7 @@ public class FrmMenu extends javax.swing.JFrame {
     private final Validacion val;
     private PnlCliente pnlCliente;
     private PnlPrestamo pnlPrestamo;
+    private PnlMulta pnlMulta;
 
     public FrmMenu() {
         this.val = new Validacion();
@@ -26,13 +27,14 @@ public class FrmMenu extends javax.swing.JFrame {
         pnlLibro = new PnlLibro();
         pnlCliente = new PnlCliente();
         pnlPrestamo = new PnlPrestamo();
+        pnlMulta = new PnlMulta();
 
         // AGG PANELES
         tpnMenu.addTab("LIBRO", pnlLibro);
         tpnMenu.addTab("CLIENTE", pnlCliente);
         tpnMenu.addTab("PRESTAMO", pnlPrestamo);
+        tpnMenu.addTab("MULTA", pnlMulta);
 
-        
     }
 
     @SuppressWarnings("unchecked")
@@ -227,10 +229,10 @@ public class FrmMenu extends javax.swing.JFrame {
 
     private void tgbPrestamoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tgbPrestamoActionPerformed
         int prestamoIndex = tpnMenu.indexOfTab("PRESTAMO");
-        if(prestamoIndex !=-1){
+        if (prestamoIndex != -1) {
             tpnMenu.setSelectedIndex(prestamoIndex);
             pnlPrestamo.cargarDatosIniciales();
-        }else {
+        } else {
             JOptionPane.showMessageDialog(this, "Vista de Préstamo no encontrada", "Error Panel", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_tgbPrestamoActionPerformed
@@ -274,7 +276,12 @@ public class FrmMenu extends javax.swing.JFrame {
 
     private void tgbMultaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tgbMultaActionPerformed
         // TODO add your handling code here:
+        int multaIndex = tpnMenu.indexOfTab("MULTA");
+        if (multaIndex != -1) {
+            tpnMenu.setSelectedIndex(multaIndex);
+        }
     }//GEN-LAST:event_tgbMultaActionPerformed
+    
 
     public static void main(String args[]) {
         /* Create and display the form */
