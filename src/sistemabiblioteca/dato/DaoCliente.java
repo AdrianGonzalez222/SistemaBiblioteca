@@ -30,13 +30,13 @@ public class DaoCliente {
             ps.setString(4, cliente.getCorreo());
             ps.setString(5, cliente.getTelefono());
             ps.setString(6, cliente.getDireccion());
-            
+
             int fila = ps.executeUpdate();
             if (fila > 0){
                 insert = true;
                 System.out.println("✅ Cliente agregado correctamente. -->" + cliente.getNombres() + cliente.getApellidos());
             }
-            
+
         } catch (SQLException e) {
             System.err.println("❌ Error en el insert al agregar cliente: --> " + e.getMessage());
             e.printStackTrace();
@@ -44,8 +44,6 @@ public class DaoCliente {
         return insert;
     }
 
-
-   
     public List<Cliente> listarClientes(boolean estado) {
         List<Cliente> listaC = new ArrayList<>();
 
@@ -81,11 +79,10 @@ public class DaoCliente {
         return listaC;
     }
 
-    
     public boolean actualizarCliente(Cliente cliente) {
         boolean actualizar = false;
         String sql = """
-                UPDATE cliente 
+                UPDATE cliente
                 SET nombres=?, apellidos=?, correo=?, telefono=?, direccion=?
                 WHERE id=?
             """;
@@ -96,7 +93,7 @@ public class DaoCliente {
             ps.setString(4, cliente.getTelefono());
             ps.setString(5, cliente.getDireccion());
             ps.setInt(6, (int)cliente.getId());
-            
+
             int fila = ps.executeUpdate();
             if (fila > 0){
                 actualizar = true;
@@ -109,28 +106,43 @@ public class DaoCliente {
         return actualizar;
     }
 
-    
     public boolean eliminarCliente(int id, boolean estado) {
         boolean update = false;
-        String sql = "UPDATE cliente SET estado = FALSE WHERE id = ?";
-        
-        try (Connection conn = ConexionDB.obtenerConexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setBoolean(id, estado);
+        String sql = "UPDATE cliente SET estado = ? WHERE id = ?";
+
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setBoolean(1, estado);
             ps.setInt(2, id);
-            
+
             int fila = ps.executeUpdate();
             if (fila > 0) {
                 update = true;
-                System.out.println("✅ Cliente eliminado (baja lógica)." +id);
+                System.out.println("✅ Cliente actualizado el estado. ID:" + id + ", Estado:" + estado);
             }
         } catch (SQLException e) {
-            System.err.println("❌ Error al eliminar cliente: " + e.getMessage());
+            System.err.println("❌ Error al actualizar estado del cliente: " + e.getMessage());
             e.printStackTrace();
         }
         return update;
     }
-    
+
+    public boolean actualizarEstadoCliente(int idCliente, boolean nuevoEstado) {
+        String sql = "UPDATE cliente SET estado = ? WHERE id = ?";
+
+        try (Connection con = ConexionDB.obtenerConexion(); PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setBoolean(1, nuevoEstado);
+            ps.setInt(2, idCliente);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Error actualizando estado: " + e.getMessage());
+            return false;
+        }
+    }
+
     public boolean existeCedula(String cedula, int id) {
         String sql = "SELECT COUNT(*) FROM cliente WHERE cedula = ? AND id != ?";
         int count = 0;
@@ -151,5 +163,67 @@ public class DaoCliente {
         }
         return count > 0;
     }
-    
+
+    public List<Cliente> listarClienteInactivos(){
+        return listarClientes(false);
+    }
+
+    public List<Cliente> buscarPorCedula(String texto) {
+        List<Cliente> lista = new ArrayList<>();
+        String sql = "SELECT * FROM cliente WHERE estado = true AND cedula LIKE ?";
+
+        try (Connection con = ConexionDB.obtenerConexion(); PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, texto + "%"); // empieza con...
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Cliente c = new Cliente();
+                c.setId(rs.getInt("id"));
+                c.setCedula(rs.getString("cedula"));
+                c.setNombres(rs.getString("nombres"));
+                c.setApellidos(rs.getString("apellidos"));
+                c.setCorreo(rs.getString("correo"));
+                c.setTelefono(rs.getString("telefono"));
+                c.setDireccion(rs.getString("direccion"));
+                lista.add(c);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return lista;
+    }
+
+    public List<Cliente> buscarPorNombres(String texto) {
+        List<Cliente> lista = new ArrayList<>();
+        String sql = "SELECT * FROM cliente WHERE estado = true AND (nombres LIKE ? OR apellidos LIKE ?)";
+
+        try (Connection con = ConexionDB.obtenerConexion(); PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, "%" + texto + "%");
+            ps.setString(2, "%" + texto + "%");
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Cliente c = new Cliente();
+                c.setId(rs.getInt("id"));
+                c.setCedula(rs.getString("cedula"));
+                c.setNombres(rs.getString("nombres"));
+                c.setApellidos(rs.getString("apellidos"));
+                c.setCorreo(rs.getString("correo"));
+                c.setTelefono(rs.getString("telefono"));
+                c.setDireccion(rs.getString("direccion"));
+                lista.add(c);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return lista;
+    }
+
+
 }

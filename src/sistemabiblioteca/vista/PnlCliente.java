@@ -16,7 +16,7 @@ import sistemabiblioteca.controlador.CtrCliente;
  * @author Usuario
  */
 public class PnlCliente extends javax.swing.JPanel {
-    
+
     private final CtrCliente ctrCliente;
 
     /**
@@ -25,9 +25,10 @@ public class PnlCliente extends javax.swing.JPanel {
     public PnlCliente() {
         initComponents();
         this.ctrCliente = new CtrCliente();
-        
-        configurarTabla(); 
-        cargarTablaClientes(true); 
+
+        configurarTabla();
+        cargarTablaClientes(true);
+        cargarTablaClientesInactivos();
         agregarListeners();
         configurarBotonesBusqueda();
     }
@@ -61,6 +62,17 @@ public class PnlCliente extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         btnEditar = new javax.swing.JButton();
         btnEliminar = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel2 = new javax.swing.JLabel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        tblClienteI = new javax.swing.JTable();
+        btnRestaurar = new javax.swing.JButton();
+
+        txtBuscar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtBuscarActionPerformed(evt);
+            }
+        });
 
         btnGuardar.setText("Guardar");
         btnGuardar.addActionListener(new java.awt.event.ActionListener() {
@@ -143,7 +155,7 @@ public class PnlCliente extends javax.swing.JPanel {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(64, 64, 64)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 532, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 532, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                         .addGroup(jPanel3Layout.createSequentialGroup()
                             .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -167,22 +179,20 @@ public class PnlCliente extends javax.swing.JPanel {
                                     .addGap(71, 71, 71))
                                 .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
                                     .addComponent(btnGuardar)
-                                    .addGap(18, 18, 18)))
+                                    .addGap(38, 38, 38)))
+                            .addGap(21, 21, 21)
+                            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addComponent(jLabel10)
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel12)
+                                    .addComponent(jLabel8))
+                                .addComponent(btnLimpiar))
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                             .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addGroup(jPanel3Layout.createSequentialGroup()
-                                    .addGap(33, 33, 33)
-                                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                        .addComponent(jLabel10)
-                                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(jLabel12)
-                                            .addComponent(jLabel8)))
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                            .addComponent(txtTelefono)
-                                            .addComponent(txtDireccion, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                        .addComponent(txtCedula, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                .addComponent(btnLimpiar)))
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(txtTelefono)
+                                    .addComponent(txtDireccion, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(txtCedula, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGroup(jPanel3Layout.createSequentialGroup()
                             .addGap(180, 180, 180)
                             .addComponent(jLabel11))
@@ -198,7 +208,7 @@ public class PnlCliente extends javax.swing.JPanel {
                                     .addComponent(btnEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(btnEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE))))))
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGap(0, 68, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -220,9 +230,9 @@ public class PnlCliente extends javax.swing.JPanel {
                             .addComponent(jLabel10)
                             .addComponent(txtDireccion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(18, 18, 18)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnLimpiar)
-                            .addComponent(btnGuardar)))
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnGuardar)
+                            .addComponent(btnLimpiar)))
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel13)
@@ -253,6 +263,59 @@ public class PnlCliente extends javax.swing.JPanel {
 
         tbnClienteC.addTab("CLIENTE MENU", jPanel3);
 
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel2.setText("LISTADO DE CLIENTES INACTIVOS");
+
+        tblClienteI.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "id", "nombres", "apellidos", "cedula", "correo", "telefono", "direccion", "fecha_registro", "estado"
+            }
+        ));
+        jScrollPane3.setViewportView(tblClienteI);
+
+        btnRestaurar.setText("Restaurar");
+        btnRestaurar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRestaurarActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(71, Short.MAX_VALUE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel2)
+                        .addGap(218, 218, 218))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(btnRestaurar, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 532, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(61, 61, 61))))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(50, 50, 50)
+                .addComponent(jLabel2)
+                .addGap(17, 17, 17)
+                .addComponent(btnRestaurar)
+                .addGap(27, 27, 27)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(185, Short.MAX_VALUE))
+        );
+
+        tbnClienteC.addTab("PAPELERA", jPanel1);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -267,7 +330,7 @@ public class PnlCliente extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
-    
+
     private void jrCedulaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jrCedulaActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jrCedulaActionPerformed
@@ -284,12 +347,8 @@ public class PnlCliente extends javax.swing.JPanel {
         String correo = txtEmail.getText();
         String telefono = txtTelefono.getText();
         String direccion = txtDireccion.getText();
-
         String mensaje = ctrCliente.guardarCliente(nombres, apellidos, cedula, correo, telefono, direccion);
-        
         mostrarResultado(mensaje);
-        
-        
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
@@ -303,8 +362,8 @@ public class PnlCliente extends javax.swing.JPanel {
         DefaultTableModel modelo = (DefaultTableModel) tblCliente.getModel();
 
         // Obtener el ID del cliente (Columna 0, oculta)
-        String idStr = modelo.getValueAt(fila, 0).toString(); 
-        
+        String idStr = modelo.getValueAt(fila, 0).toString();
+
         // Obtener los datos actualizados
         String nombres = txtNombres.getText();
         String apellidos = txtApellidos.getText();
@@ -314,7 +373,7 @@ public class PnlCliente extends javax.swing.JPanel {
         String direccion = txtDireccion.getText();
 
         String mensaje = ctrCliente.actualizarCliente(idStr, nombres, apellidos, cedula, correo, telefono, direccion);
-        
+
         mostrarResultado(mensaje);
     }//GEN-LAST:event_btnEditarActionPerformed
 
@@ -325,21 +384,21 @@ public class PnlCliente extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Debe seleccionar un cliente para dar de baja.", "Advertencia", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        
+
         int confirm = JOptionPane.showConfirmDialog(this, "¿Está seguro de dar de baja a este cliente?", "Confirmar Baja", JOptionPane.YES_NO_OPTION);
-        
+
         if (confirm == JOptionPane.YES_OPTION) {
             DefaultTableModel modelo = (DefaultTableModel) tblCliente.getModel();
-            
+
             // Obtener el ID (Columna 0, oculta)
-            String idStr = modelo.getValueAt(fila, 0).toString(); 
-            
+            String idStr = modelo.getValueAt(fila, 0).toString();
+
             // Llamada al Controlador con estado 'false' (baja)
             String mensaje = ctrCliente.actualizarEstadoCliente(idStr, false);
-            
+
             mostrarResultado(mensaje);
         }
-        
+
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
@@ -347,12 +406,55 @@ public class PnlCliente extends javax.swing.JPanel {
         limpiarCampos();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
+    private void btnRestaurarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRestaurarActionPerformed
+        // TODO add your handling code here:
+        int fila = tblClienteI.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Debe seleccionar un cliente inactivo para restaurar.",
+                    "Advertencia",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        // 2. Confirmar acción
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "¿Está seguro de restaurar a este cliente?",
+                "Confirmar restauración",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        // 3. Obtener el ID desde la tabla de inactivos (columna 0)
+        DefaultTableModel modelo = (DefaultTableModel) tblClienteI.getModel();
+        String idStr = modelo.getValueAt(fila, 0).toString();
+
+
+        String mensaje = ctrCliente.actualizarEstadoCliente(idStr, true);
+
+        mostrarResultado(mensaje);
+
+        cargarTablaClientesInactivos();
+
+    }//GEN-LAST:event_btnRestaurarActionPerformed
+
+    private void txtBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarActionPerformed
+        // TODO add your handling code here:
+        aplicarBusqueda();
+    }//GEN-LAST:event_txtBuscarActionPerformed
+
     //metodos para configuracion y conexion.
-    
+
     protected void setTpnC(){
         tbnClienteC.setSelectedIndex(0);
     }
-    
+
     private void configurarTabla() {
         String[] encabezados = {"ID", "Cédula", "Nombres", "Apellidos", "Correo", "Teléfono", "Dirección"};
 
@@ -363,7 +465,7 @@ public class PnlCliente extends javax.swing.JPanel {
             }
         };
         // CORREGIDO: Usar tblCliente
-        tblCliente.setModel(modelo); 
+        tblCliente.setModel(modelo);
 
         // Ocultar la columna ID (índice 0)
         tblCliente.getColumnModel().getColumn(0).setMaxWidth(0);
@@ -374,7 +476,7 @@ public class PnlCliente extends javax.swing.JPanel {
     private void configurarBotonesBusqueda() {
         ButtonGroup grupoBusqueda = new ButtonGroup();
         // CORREGIDO: Usar jrCedula y jrNombres
-        grupoBusqueda.add(jrCedula); 
+        grupoBusqueda.add(jrCedula);
         grupoBusqueda.add(jrNombres);
 
         btnEditar.setText("Editar");
@@ -383,29 +485,13 @@ public class PnlCliente extends javax.swing.JPanel {
     }
 
     private void agregarListeners() {
-        // Conexión del botón Guardar
-        btnGuardar.addActionListener(this::btnGuardarActionPerformed); 
-        
-        // Conexión del botón Limpiar
-        btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
-
-        // Conexión del botón Editar
-        btnEditar.addActionListener(this::btnEditarActionPerformed);
-
-        // Conexión del botón Dar de Baja (btnEliminar)
-        btnEliminar.addActionListener(this::btnEliminarActionPerformed);
-
-        // Listener para la selección de fila en la tabla
-        // CORREGIDO: Usar tblCliente
         tblCliente.getSelectionModel().addListSelectionListener(this::tablaSelectionChanged);
     }
 
-    // --- MÉTODOS DE MANEJO DE LA TABLA ---
-    
     public void cargarTablaClientes(boolean estado) {
         // Acceder al modelo directamente desde la tabla
         // CORREGIDO: Usar tblCliente
-        DefaultTableModel modelo = (DefaultTableModel) tblCliente.getModel(); 
+        DefaultTableModel modelo = (DefaultTableModel) tblCliente.getModel();
 
         modelo.setRowCount(0);
 
@@ -418,43 +504,77 @@ public class PnlCliente extends javax.swing.JPanel {
         }
     }
 
+    private void cargarTablaClientesInactivos() {
+        Object[][] datos = ctrCliente.listaClientesInactivos();
+
+        String[] columnas = {
+            "ID", "Cédula", "Nombres", "Apellidos",
+            "Correo", "Teléfono", "Dirección"
+        };
+
+        DefaultTableModel modelo = new DefaultTableModel(datos, columnas);
+        tblClienteI.setModel(modelo);
+
+        // Ocultar ID si quieres
+        tblClienteI.getColumnModel().getColumn(0).setMinWidth(0);
+        tblClienteI.getColumnModel().getColumn(0).setMaxWidth(0);
+    }
+
     // Evento que se dispara al hacer clic en una fila de la tabla
     private void tablaSelectionChanged(ListSelectionEvent evt) {
-        // CORREGIDO: Usar tblCliente
-        if (evt.getValueIsAdjusting() || tblCliente.getSelectedRow() == -1) { 
+        if (evt.getValueIsAdjusting() || tblCliente.getSelectedRow() == -1) {
             return;
         }
-
-        // Acceder al modelo directamente desde la tabla
         DefaultTableModel modelo = (DefaultTableModel) tblCliente.getModel();
 
         int fila = tblCliente.getSelectedRow();
         if (fila != -1) {
-            // Cargar los datos de la fila a los campos de texto
             txtCedula.setText(modelo.getValueAt(fila, 1).toString());
-            // CORREGIDO: Usar txtNombres y txtApellidos
             txtNombres.setText(modelo.getValueAt(fila, 2).toString());
             txtApellidos.setText(modelo.getValueAt(fila, 3).toString());
             txtEmail.setText(modelo.getValueAt(fila, 4).toString());
             txtTelefono.setText(modelo.getValueAt(fila, 5).toString());
             txtDireccion.setText(modelo.getValueAt(fila, 6).toString());
-
-            // Deshabilitar campos y habilitar botones de acción
             txtCedula.setEnabled(false);
             btnGuardar.setEnabled(false);
             // CORREGIDO: Usar btnEditar
-            btnEditar.setEnabled(true); 
+            btnEditar.setEnabled(true);
             btnEliminar.setEnabled(true);
         }
     }
-    
+
     private void mostrarResultado(String mensaje) {
         if (mensaje.startsWith("ERROR")) {
             JOptionPane.showMessageDialog(this, mensaje, "Error", JOptionPane.ERROR_MESSAGE);
         } else {
             JOptionPane.showMessageDialog(this, mensaje, "Éxito", JOptionPane.INFORMATION_MESSAGE);
             limpiarCampos();
-            cargarTablaClientes(true); // Recarga la tabla de clientes activos
+            cargarTablaClientes(true);
+            cargarTablaClientesInactivos();
+        }
+    }
+
+    private void aplicarBusqueda() {
+        String texto = txtBuscar.getText().trim();
+        // Si está vacío, mostramos todos los activos
+        if (texto.isEmpty()) {
+            cargarTablaClientes(true);
+            return;
+        }
+        Object[][] datos;
+
+        if (jrCedula.isSelected()) {
+            datos = ctrCliente.buscarClientesPorCedula(texto);
+        } else { // jrNombres
+            datos = ctrCliente.buscarClientesPorNombres(texto);
+        }
+        DefaultTableModel modelo = (DefaultTableModel) tblCliente.getModel();
+        modelo.setRowCount(0); // limpiar
+
+        if (datos != null && datos.length > 0) {
+            for (Object[] fila : datos) {
+                modelo.addRow(fila);
+            }
         }
     }
     
@@ -466,34 +586,39 @@ public class PnlCliente extends javax.swing.JPanel {
         txtTelefono.setText("");
         txtDireccion.setText("");
         txtBuscar.setText("");
-        
+
         // Restablecer el estado de edición
         txtCedula.setEnabled(true);
         btnGuardar.setEnabled(true);
-        btnEditar.setEnabled(false); 
-        btnEliminar.setEnabled(false); 
-        tblCliente.clearSelection(); 
+        btnEditar.setEnabled(false);
+        btnEliminar.setEnabled(false);
+        tblCliente.clearSelection();
     }
-    
- 
+
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEditar;
     private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnGuardar;
     private javax.swing.JButton btnLimpiar;
+    private javax.swing.JButton btnRestaurar;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JRadioButton jrCedula;
     private javax.swing.JRadioButton jrNombres;
     private javax.swing.JTable tblCliente;
+    private javax.swing.JTable tblClienteI;
     private javax.swing.JTabbedPane tbnClienteC;
     private javax.swing.JTextField txtApellidos;
     private javax.swing.JTextField txtBuscar;
