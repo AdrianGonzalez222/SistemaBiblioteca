@@ -8,6 +8,7 @@ import java.awt.event.KeyEvent;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.JPasswordField;
 import javax.swing.JTabbedPane;
 import javax.swing.JToggleButton;
 import javax.swing.SwingUtilities;
@@ -15,6 +16,20 @@ import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 
 public class Validacion {
+
+    public void validarNumero(KeyEvent e) {
+        char c = e.getKeyChar();
+        if (!Character.isDigit(c)) {
+            e.consume();
+        }
+    }
+
+    public void validarLongitud(KeyEvent e, int longitud) {
+        javax.swing.text.JTextComponent componente = (javax.swing.text.JTextComponent) e.getSource();
+        if (componente.getText().length() >= longitud) {
+            e.consume();
+        }
+    }
 
     public void salirApp() {
         int respuesta = JOptionPane.showConfirmDialog(null,
@@ -27,6 +42,34 @@ public class Validacion {
         if (respuesta == JOptionPane.YES_OPTION) {
             System.exit(0);
         }
+    }
+
+    public void ocultarTabPlacement(JTabbedPane tpn) {
+        tpn.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
+            // A. QUITAR DE LA VISTA
+            @Override
+            protected int calculateTabAreaHeight(int tabPlacement, int runCount, int maxTabHeight) {
+                return 0;
+            }
+
+            // B. ANULAR EL CLIC DEL MOUSE
+            @Override
+            public int tabForCoordinate(javax.swing.JTabbedPane pane, int x, int y) {
+                return -1;
+            }
+        });
+
+        // 2. BLOQUEAR TECLADO Y MOUSE WHEEL
+        javax.swing.InputMap im = tpn.getInputMap(javax.swing.JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+        im.put(javax.swing.KeyStroke.getKeyStroke("UP"), "none");
+        im.put(javax.swing.KeyStroke.getKeyStroke("DOWN"), "none");
+        im.put(javax.swing.KeyStroke.getKeyStroke("LEFT"), "none");
+        im.put(javax.swing.KeyStroke.getKeyStroke("RIGHT"), "none");
+        im.put(javax.swing.KeyStroke.getKeyStroke("ctrl TAB"), "none");
+        im.put(javax.swing.KeyStroke.getKeyStroke("ctrl shift TAB"), "none");
+
+        tpn.addMouseWheelListener(e -> {
+        });
     }
 
     public void cambiarTema(JToggleButton tgbTema) {
@@ -54,22 +97,6 @@ public class Validacion {
         }
     }
 
-    public void ocultarTabPlacement(JTabbedPane tpn) {
-        tpn.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
-            @Override
-            protected int calculateTabAreaHeight(int tabPlacement, int runCount, int maxTabHeight) {
-                return 0;
-            }
-        });
-    }
-
-    public void validarNumero(KeyEvent e) {
-        char c = e.getKeyChar();
-        if (!Character.isDigit(c)) {
-            e.consume();
-        }
-    }
-    
     public void cargarIcono(JFrame frame) {
         try {
             String libroIcon = "/sistemabiblioteca/recursos/img/libro_icono.png";
@@ -81,10 +108,20 @@ public class Validacion {
         }
     }
 
-    public void validarLongitud(KeyEvent e, int longitud) {
-        javax.swing.text.JTextComponent componente = (javax.swing.text.JTextComponent) e.getSource();
-        if (componente.getText().length() >= longitud) {
-            e.consume();
+    public void verPassword(JToggleButton tgbEye, JPasswordField txtPassword) {
+        try {
+            String ver = "/sistemabiblioteca/recursos/img/eye_on_claro.png";
+            String ocultar = "/sistemabiblioteca/recursos/img/eye_off_claro.png";
+
+            if (tgbEye.isSelected()) {
+                tgbEye.setIcon(new javax.swing.ImageIcon(getClass().getResource(ver)));
+                txtPassword.setEchoChar((char) 0);
+            } else {
+                tgbEye.setIcon(new javax.swing.ImageIcon(getClass().getResource(ocultar)));
+                txtPassword.setEchoChar('*');
+            }
+        } catch (Exception e) {
+            System.err.println("ERROR AL CARGAR IMAGEN --> " + e.getMessage());
         }
     }
 

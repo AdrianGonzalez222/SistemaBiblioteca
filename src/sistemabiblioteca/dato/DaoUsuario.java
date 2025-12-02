@@ -41,5 +41,26 @@ public class DaoUsuario {
         return usuario;
     }
 
-    
+    public boolean updateUsuario(Usuario usuario) {
+        boolean update = false;
+        String sql = "UPDATE usuario SET username = ?, password = ? WHERE id = ?";
+
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, usuario.getUsername());
+            ps.setString(2, usuario.getPassword());
+            ps.setInt(3, (int) usuario.getId());
+
+            int fila = ps.executeUpdate();
+            if (fila > 0) {
+                update = true;
+                System.out.println("USUARIO ACTUALIZADO --> " + usuario.getUsername());
+            }
+        } catch (SQLException e) {
+            System.err.println("ERROR SQL UPDATE USUARIO --> " + e.getMessage());
+            e.printStackTrace();
+        }
+        return update;
+    }
+
 }

@@ -1,10 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package sistemabiblioteca.vista;
 
-import java.awt.event.ActionEvent;
 import javax.swing.ButtonGroup;
 import javax.swing.JOptionPane;
 import javax.swing.event.ListSelectionEvent;
@@ -13,15 +8,12 @@ import sistemabiblioteca.controlador.CtrCliente;
 
 /**
  *
- * @author Usuario
+ * @author Ortuño Sanche Juliet Diocelin
  */
 public class PnlCliente extends javax.swing.JPanel {
 
     private final CtrCliente ctrCliente;
 
-    /**
-     * Creates new form PnlCliente
-     */
     public PnlCliente() {
         initComponents();
         this.ctrCliente = new CtrCliente();
@@ -435,7 +427,6 @@ public class PnlCliente extends javax.swing.JPanel {
         DefaultTableModel modelo = (DefaultTableModel) tblClienteI.getModel();
         String idStr = modelo.getValueAt(fila, 0).toString();
 
-
         String mensaje = ctrCliente.actualizarEstadoCliente(idStr, true);
 
         mostrarResultado(mensaje);
@@ -450,8 +441,7 @@ public class PnlCliente extends javax.swing.JPanel {
     }//GEN-LAST:event_txtBuscarActionPerformed
 
     //metodos para configuracion y conexion.
-
-    protected void setTpnC(){
+    protected void setTpnC() {
         tbnClienteC.setSelectedIndex(0);
     }
 
@@ -577,7 +567,7 @@ public class PnlCliente extends javax.swing.JPanel {
             }
         }
     }
-    
+
     private void limpiarCampos() {
         txtNombres.setText("");
         txtApellidos.setText("");

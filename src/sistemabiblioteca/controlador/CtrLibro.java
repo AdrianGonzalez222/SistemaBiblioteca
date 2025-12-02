@@ -86,11 +86,11 @@ public class CtrLibro {
 
         try {
             if (idStr == null || idStr.trim().isEmpty()) {
-                return "ERROR --> ID DE LIBRO NO ENCONTRADO. NO SE PUEDE ACTUALIZAR.";
+                return "ERROR --> ID DE LIBRO NO ENCONTRADO.";
             }
             id = Integer.parseInt(idStr.trim());
         } catch (NumberFormatException e) {
-            return "ERROR --> ID DE LIBRO NO ES VÁLIDO.";
+            return "ERROR --> ID DE LIBRO NO VALIDO.";
         }
 
         if (nombre == null || nombre.trim().isEmpty()) {
@@ -201,7 +201,7 @@ public class CtrLibro {
             if (idStr == null || idStr.trim().isEmpty()) {
                 return "ERROR --> DEBE SELECCIONAR UN LIBRO DE LA TABLA.";
             }
-            
+
             id = Integer.parseInt(idStr.trim());
         } catch (NumberFormatException e) {
             return "ERROR --> ID DE LIBRO NO ES VALIDO.";
@@ -218,7 +218,7 @@ public class CtrLibro {
             msj = "ERROR --> NO SE PUDO ACTUALIZAR EL ESTADO DEL LIBRO";
             System.err.println(msj);
         }
-        
+
         return msj;
     }
 

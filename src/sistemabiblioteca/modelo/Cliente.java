@@ -1,17 +1,14 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package sistemabiblioteca.modelo;
 
 import java.time.LocalDate;
 
 /**
  *
- * @author Usuario
+ * @author Ortuño Sanche Juliet Diocelin
  */
 public class Cliente {
-     private int id;
+
+    private int id;
     private String nombres;
     private String apellidos;
     private String cedula;
@@ -110,7 +107,7 @@ public class Cliente {
 
     @Override
     public String toString() {
-         return "Cliente\n"
+        return "Cliente\n"
                 + "nombres --> " + nombres + "\n"
                 + "apellidos --> " + apellidos + "\n"
                 + "cedula --> " + cedula + "\n"
@@ -120,5 +117,5 @@ public class Cliente {
                 + "fecha_registro --> " + fecha_registro + "\n"
                 + "estado --> " + estado + "\n";
     }
-    
+
 }

@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package sistemabiblioteca.modelo;
 
 import java.time.LocalDate;
@@ -12,6 +8,7 @@ import java.util.List;
  * @author Chavez Jimenez Andres Eliceo
  */
 public class Prestamo {
+
     private int idPrestamo;
     private int idCliente;
     private LocalDate fechaPrestamo;
@@ -19,10 +16,11 @@ public class Prestamo {
     private LocalDate fechaDevolucion;
     private String estado; //PENDIENTE, DEVUELTO
     private boolean hayMulta;
-    
+
     private List<DetallePrestamo> detalles; // Representa la lista de libros a prestar 
-    
-    public Prestamo(){}
+
+    public Prestamo() {
+    }
 
     public Prestamo(int idPrestamo, int idCliente, LocalDate fechaPrestamo, LocalDate fechaVencimiento, LocalDate fechaDevolucion, String estado, boolean hayMulta, List<DetallePrestamo> detalles) {
         this.idPrestamo = idPrestamo;
@@ -98,6 +96,5 @@ public class Prestamo {
     public void setDetalles(List<DetallePrestamo> detalles) {
         this.detalles = detalles;
     }
-    
-    
+
 }

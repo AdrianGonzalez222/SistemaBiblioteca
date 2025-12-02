@@ -2,6 +2,10 @@ package sistemabiblioteca.modelo;
 
 import java.time.LocalDateTime;
 
+/**
+ *
+ * @author Aguilar Villafuerte Daniel Mateo
+ */
 public class Multa {
 
     private int id;

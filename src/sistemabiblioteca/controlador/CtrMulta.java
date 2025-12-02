@@ -4,6 +4,10 @@ import java.util.List;
 import sistemabiblioteca.dato.DaoMulta;
 import sistemabiblioteca.modelo.Multa;
 
+/**
+ *
+ * @author Aguilar Villafuerte Daniel Mateo
+ */
 public class CtrMulta {
 
     private final DaoMulta daoMulta;

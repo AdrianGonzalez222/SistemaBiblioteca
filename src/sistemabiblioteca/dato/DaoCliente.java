@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package sistemabiblioteca.dato;
 
 import java.sql.Connection;
@@ -15,14 +11,14 @@ import sistemabiblioteca.ConexionDB;
 
 /**
  *
- * @author Usuario
+ * @author Ortuño Sanche Juliet Diocelin
  */
 public class DaoCliente {
+
     public boolean agregarCliente(Cliente cliente) {
-       boolean insert = false;
+        boolean insert = false;
         String sql = "INSERT INTO cliente (nombres, apellidos, cedula, correo, telefono, direccion) VALUES (?, ?, ?, ?, ?, ?)";
-        try (Connection conn = ConexionDB.obtenerConexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, cliente.getNombres());
             ps.setString(2, cliente.getApellidos());
@@ -32,13 +28,13 @@ public class DaoCliente {
             ps.setString(6, cliente.getDireccion());
 
             int fila = ps.executeUpdate();
-            if (fila > 0){
+            if (fila > 0) {
                 insert = true;
-                System.out.println("✅ Cliente agregado correctamente. -->" + cliente.getNombres() + cliente.getApellidos());
+                System.out.println("Cliente agregado correctamente. -->" + cliente.getNombres() + cliente.getApellidos());
             }
 
         } catch (SQLException e) {
-            System.err.println("❌ Error en el insert al agregar cliente: --> " + e.getMessage());
+            System.err.println("Error en el insert al agregar cliente: --> " + e.getMessage());
             e.printStackTrace();
         }
         return insert;
@@ -73,7 +69,7 @@ public class DaoCliente {
             }
 
         } catch (SQLException e) {
-            System.err.println("❌ Error al listar clientes: " + e.getMessage());
+            System.err.println("Error al listar clientes: " + e.getMessage());
             e.printStackTrace();
         }
         return listaC;
@@ -92,15 +88,15 @@ public class DaoCliente {
             ps.setString(3, cliente.getCorreo());
             ps.setString(4, cliente.getTelefono());
             ps.setString(5, cliente.getDireccion());
-            ps.setInt(6, (int)cliente.getId());
+            ps.setInt(6, (int) cliente.getId());
 
             int fila = ps.executeUpdate();
-            if (fila > 0){
+            if (fila > 0) {
                 actualizar = true;
-                System.out.println("✅ Cliente actualizado correctamente. -->" + cliente.getNombres() + cliente.getNombres());
+                System.out.println("Cliente actualizado correctamente. -->" + cliente.getNombres() + cliente.getNombres());
             }
         } catch (SQLException e) {
-            System.err.println("❌ Error al actualizar cliente: " + e.getMessage());
+            System.err.println("Error al actualizar cliente: " + e.getMessage());
             e.printStackTrace();
         }
         return actualizar;
@@ -118,10 +114,10 @@ public class DaoCliente {
             int fila = ps.executeUpdate();
             if (fila > 0) {
                 update = true;
-                System.out.println("✅ Cliente actualizado el estado. ID:" + id + ", Estado:" + estado);
+                System.out.println("Cliente actualizado el estado. ID:" + id + ", Estado:" + estado);
             }
         } catch (SQLException e) {
-            System.err.println("❌ Error al actualizar estado del cliente: " + e.getMessage());
+            System.err.println("Error al actualizar estado del cliente: " + e.getMessage());
             e.printStackTrace();
         }
         return update;
@@ -158,13 +154,13 @@ public class DaoCliente {
                 }
             }
         } catch (SQLException e) {
-            System.err.println("❌ Error al verificar cédula única: " + e.getMessage());
+            System.err.println("Error al verificar cédula única: " + e.getMessage());
             e.printStackTrace();
         }
         return count > 0;
     }
 
-    public List<Cliente> listarClienteInactivos(){
+    public List<Cliente> listarClienteInactivos() {
         return listarClientes(false);
     }
 
@@ -224,6 +220,5 @@ public class DaoCliente {
 
         return lista;
     }
-
 
 }

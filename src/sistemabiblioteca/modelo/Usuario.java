@@ -41,7 +41,7 @@ public class Usuario {
         this.password = password;
     }
 
-    public boolean isEstado() {
+    public boolean getEstado() {
         return estado;
     }
 
@@ -54,7 +54,6 @@ public class Usuario {
         return "===== Usuario =====\n"
                 + "id --> " + id + "\n"
                 + "username --> " + username + "\n"
-                + "estado --> " + estado + "\n"
                 + "====================";
     }
 

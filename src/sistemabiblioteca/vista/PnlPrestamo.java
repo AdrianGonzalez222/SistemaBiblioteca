@@ -7,7 +7,6 @@ import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import sistemabiblioteca.controlador.CtrPrestamo;
-import sistemabiblioteca.controlador.Validacion;
 
 /**
  *
@@ -16,21 +15,19 @@ import sistemabiblioteca.controlador.Validacion;
 public class PnlPrestamo extends javax.swing.JPanel {
 
     private final CtrPrestamo ctrPrestamo;
-    private final Validacion val;
 
     public PnlPrestamo() {
         initComponents();
         this.ctrPrestamo = new CtrPrestamo();
-        this.val = new Validacion();
         initCustom();
     }
 
-    private void initCustom(){
+    private void initCustom() {
         // Grupos de Botones
         buttonGroup1.add(rbNombreRegistrar);
         buttonGroup1.add(rbAutorRegistrar);
         rbNombreRegistrar.setSelected(true);
-        
+
         buttonGroup2.add(rbCedulaConsultar);
         buttonGroup2.add(rbNombreConsultar);
         rbCedulaConsultar.setSelected(true);
@@ -38,27 +35,26 @@ public class PnlPrestamo extends javax.swing.JPanel {
         // Fechas
         dtcFechaVencimiento.setDateFormatString("yyyy-MM-dd");
         dtcFechaPrestamo.setDateFormatString("yyyy-MM-dd");
-        
+
         // Combo Multa
         cmbMulta.removeAllItems();
         cmbMulta.addItem("NO APLICA");
         cmbMulta.addItem("MULTA PREPARADA");
-        
-        
+
         ocultarColumnaID(tblLibro);
         ocultarColumnaID(tblLibroPrestar);
         ocultarColumnaID(tblClientes);
-        
+
         setDetallesVisible(false);
     }
-    
-    private void setDetallesVisible(boolean visible){
+
+    private void setDetallesVisible(boolean visible) {
         jScrollPane4.setVisible(visible);       // Tabla de libros
         lblMulta.setVisible(visible);           // Etiqueta Multa
         cmbMulta.setVisible(visible);           // Combo Multa
         btnFinalizarPrestamo.setVisible(visible); // Botón Finalizar
     }
-    
+
     private void ocultarColumnaID(javax.swing.JTable tabla) {
         if (tabla.getColumnModel().getColumnCount() > 0) {
             tabla.getColumnModel().getColumn(0).setMinWidth(0);
@@ -74,42 +70,46 @@ public class PnlPrestamo extends javax.swing.JPanel {
 
         // Cargar Clientes Reales
         cmbClientes.setModel(ctrPrestamo.comboClientes());
-        
+
         // Cargar Libros Reales
         DefaultTableModel modeloLibros = (DefaultTableModel) tblLibro.getModel();
         modeloLibros.setRowCount(0);
         Object[][] libros = ctrPrestamo.listaLibrosDisponibles();
-        for (Object[] fila : libros) modeloLibros.addRow(fila);
-        
+        for (Object[] fila : libros) {
+            modeloLibros.addRow(fila);
+        }
+
         // Cargar Préstamos Reales
         DefaultTableModel modeloPrestamos = (DefaultTableModel) tblClientes.getModel();
         modeloPrestamos.setRowCount(0);
         Object[][] prestamos = ctrPrestamo.listaPrestamos("TODOS");
-        for (Object[] fila : prestamos) modeloPrestamos.addRow(fila);
+        for (Object[] fila : prestamos) {
+            modeloPrestamos.addRow(fila);
+        }
     }
-    
+
     private void limpiarFormularioRegistro() {
         // 1. Resetear Cliente
         if (cmbClientes.getItemCount() > 0) {
             cmbClientes.setSelectedIndex(0);
         }
-        
+
         // 2. Resetear Fecha
         dtcFechaVencimiento.setDate(null);
-        
+
         // 3. Limpiar Búsqueda
         txtBuscarLibro.setText("");
-        
+
         // 4. Vaciar la tabla de "Libros a Prestar" (El carrito)
         DefaultTableModel modeloPrestar = (DefaultTableModel) tblLibroPrestar.getModel();
         modeloPrestar.setRowCount(0);
-        
+
         // 5. Resetear el filtro de la tabla de libros disponibles
         TableRowSorter<DefaultTableModel> sorter = (TableRowSorter<DefaultTableModel>) tblLibro.getRowSorter();
         if (sorter != null) {
             sorter.setRowFilter(null);
         }
-        
+
         // Opcional: Resetear radio buttons al default
         rbNombreRegistrar.setSelected(true);
     }
@@ -117,23 +117,27 @@ public class PnlPrestamo extends javax.swing.JPanel {
     private void limpiarFormularioConsulta() {
         txtBuscarCliente.setText("");
         dtcFechaPrestamo.setDate(null);
-        if (cmbMulta.getItemCount() > 0) cmbMulta.setSelectedIndex(0);
-        
+        if (cmbMulta.getItemCount() > 0) {
+            cmbMulta.setSelectedIndex(0);
+        }
+
         ((DefaultTableModel) tblLibrosConsultar.getModel()).setRowCount(0);
-        
+
         TableRowSorter<DefaultTableModel> sorter = (TableRowSorter<DefaultTableModel>) tblClientes.getRowSorter();
-        if (sorter != null) sorter.setRowFilter(null);
-        
+        if (sorter != null) {
+            sorter.setRowFilter(null);
+        }
+
         // Ocultar componentes nuevamente
         setDetallesVisible(false);
         tblClientes.clearSelection(); // Quitar selección de la tabla principal
     }
-    
+
     private void filtrarTabla(javax.swing.JTable tabla, javax.swing.JTextField txt, int columnaIndice) {
         // 1. Obtener el modelo
         DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
         String textoFiltro = txt.getText().trim();
-        
+
         // 2. Crear o recuperar el Sorter
         TableRowSorter<DefaultTableModel> sorter = (TableRowSorter<DefaultTableModel>) tabla.getRowSorter();
         if (sorter == null) {
@@ -154,7 +158,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
             }
         }
     }
-    
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -543,10 +547,10 @@ public class PnlPrestamo extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtBuscarLibroKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBuscarLibroKeyReleased
-        
+
         int columnaBuscar = rbNombreRegistrar.isSelected() ? 1 : 2;
-        filtrarTabla(tblLibro,txtBuscarLibro,columnaBuscar);
-        
+        filtrarTabla(tblLibro, txtBuscarLibro, columnaBuscar);
+
     }//GEN-LAST:event_txtBuscarLibroKeyReleased
 
     private void btnAgregarLibroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarLibroActionPerformed
@@ -659,21 +663,21 @@ public class PnlPrestamo extends javax.swing.JPanel {
         } else {
             // Si fue exitoso
             JOptionPane.showMessageDialog(this, msj, "Registro Exitoso", JOptionPane.INFORMATION_MESSAGE);
-            
+
             // Recargamos todo para:
             // - Limpiar el formulario
             // - Actualizar el stock en la tabla de libros disponibles
             // - Mostrar el nuevo préstamo en la tabla de consultas
-            cargarDatosIniciales(); 
-            
+            cargarDatosIniciales();
+
             // Opcional: Cambiar automáticamente a la pestaña de consultas para ver el préstamo creado
-            tbpBackGround.setSelectedIndex(1); 
+            tbpBackGround.setSelectedIndex(1);
         }
     }//GEN-LAST:event_btnRegistrarPrestamoActionPerformed
 
     private void txtBuscarClienteKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBuscarClienteKeyReleased
         int columnaBuscar = rbCedulaConsultar.isSelected() ? 1 : 2;
-        filtrarTabla(tblClientes,txtBuscarCliente,columnaBuscar);
+        filtrarTabla(tblClientes, txtBuscarCliente, columnaBuscar);
     }//GEN-LAST:event_txtBuscarClienteKeyReleased
 
     private void btnFinalizarPrestamoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFinalizarPrestamoActionPerformed
@@ -682,18 +686,18 @@ public class PnlPrestamo extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "SELECCIONE UN PRÉSTAMO PARA FINALIZAR", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         int filaModelo = tblClientes.convertRowIndexToModel(filaSel);
         String idPrestamo = tblClientes.getModel().getValueAt(filaModelo, 0).toString();
         boolean hayMulta = cmbMulta.getSelectedItem().toString().equalsIgnoreCase("MULTA PREPARADA"); // O "SI", según como llenes tu combo
 
         int confirm = JOptionPane.showConfirmDialog(this, "¿DESEA FINALIZAR EL PRÉSTAMO?", "Confirmar Devolución", JOptionPane.YES_NO_OPTION);
-        
+
         if (confirm == JOptionPane.YES_OPTION) {
             String msj = ctrPrestamo.finalizarPrestamo(idPrestamo, hayMulta);
-            
+
             JOptionPane.showMessageDialog(this, msj);
-            
+
             if (!msj.contains("ERROR")) {
                 cargarDatosIniciales();
             }
@@ -702,14 +706,16 @@ public class PnlPrestamo extends javax.swing.JPanel {
 
     private void tblClientesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblClientesMouseClicked
         int filaSel = tblClientes.getSelectedRow();
-        if (filaSel == -1) return;
-        
+        if (filaSel == -1) {
+            return;
+        }
+
         int filaModelo = tblClientes.convertRowIndexToModel(filaSel);
         long idPrestamo = Long.parseLong(tblClientes.getModel().getValueAt(filaModelo, 0).toString());
-        
+
         // 1. Limpiar tabla de detalles
         DefaultTableModel modeloDetalle = (DefaultTableModel) tblLibrosConsultar.getModel();
-        modeloDetalle.setRowCount(0); 
+        modeloDetalle.setRowCount(0);
         cmbMulta.setSelectedIndex(0);
 
         // 2. Pedir datos al controlador
@@ -721,7 +727,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
                 modeloDetalle.addRow(fila);
             }
         }
-        
+
         // 4. ¡MOSTRAR LOS COMPONENTES!
         setDetallesVisible(true);
     }//GEN-LAST:event_tblClientesMouseClicked

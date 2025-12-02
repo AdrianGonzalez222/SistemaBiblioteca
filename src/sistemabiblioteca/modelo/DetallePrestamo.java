@@ -5,10 +5,11 @@ package sistemabiblioteca.modelo;
  * @author Chavez Jimenez Andres Eliceo
  */
 public class DetallePrestamo {
+
     private int idDetallePrestamo;
     private int idLibro;
     private int cantidad;
-    
+
     private String nombreLibro;
 
     public DetallePrestamo() {
@@ -19,8 +20,6 @@ public class DetallePrestamo {
         this.cantidad = cantidad;
         this.nombreLibro = nombreLibro;
     }
-    
-    
 
     public DetallePrestamo(int idDetallePrestamo, int idLibro, int cantidad, String nombreLibro) {
         this.idDetallePrestamo = idDetallePrestamo;
@@ -61,7 +60,4 @@ public class DetallePrestamo {
         this.nombreLibro = nombreLibro;
     }
 
-    
-    
-    
 }

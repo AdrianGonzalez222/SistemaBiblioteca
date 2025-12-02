@@ -1,11 +1,6 @@
 package sistemabiblioteca.vista;
 
-/**
- *
- * @author mateo
- */
 import java.util.List;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
@@ -13,6 +8,10 @@ import javax.swing.table.TableRowSorter;
 import sistemabiblioteca.controlador.CtrMulta;
 import sistemabiblioteca.controlador.CtrPrestamo;
 
+/**
+ *
+ * @author Aguilar Villafuerte Daniel Mateo
+ */
 public class PnlMulta extends javax.swing.JPanel {
 
     private final CtrMulta ctrMulta;

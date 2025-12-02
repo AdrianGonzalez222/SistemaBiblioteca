@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package sistemabiblioteca.controlador;
 
 import java.util.List;
@@ -10,9 +6,10 @@ import sistemabiblioteca.modelo.Cliente;
 
 /**
  *
- * @author Usuario
+ * @author Ortuño Sanche Juliet Diocelin
  */
 public class CtrCliente {
+
     private final DaoCliente daoCliente;
 
     public CtrCliente() {
@@ -55,10 +52,10 @@ public class CtrCliente {
         cliente.setDireccion(direccion != null ? direccion.trim() : "");
         cliente.setEstado(true);
 
-        if(daoCliente.agregarCliente(cliente)){
-            msj = "Cliente Guardado\n" + cliente.getCedula()+cliente.getApellidos();
+        if (daoCliente.agregarCliente(cliente)) {
+            msj = "Cliente Guardado\n" + cliente.getCedula() + cliente.getApellidos();
             System.out.println(msj);
-        }else{
+        } else {
             msj = "ERROR AL GUARDAR\n";
             System.err.println(msj);
         }
@@ -102,10 +99,10 @@ public class CtrCliente {
         cliente.setDireccion(direccion != null ? direccion.trim() : "");
 
         if (daoCliente.actualizarCliente(cliente)) {
-            msj = "✅ CLIENTE ACTUALIZADO CORRECTAMENTE\n" + cliente.toString();
+            msj = "CLIENTE ACTUALIZADO CORRECTAMENTE\n" + cliente.toString();
             System.out.println(msj);
         } else {
-            msj = "❌ ERROR --> No se pudo actualizar el cliente.";
+            msj = "ERROR --> No se pudo actualizar el cliente.";
             System.err.println(msj);
         }
 
@@ -135,7 +132,7 @@ public class CtrCliente {
         return datos;
     }
 
-     public Object[][] listaClientesInactivos() {
+    public Object[][] listaClientesInactivos() {
         List<Cliente> clientes = daoCliente.listarClienteInactivos();
 
         if (clientes == null || clientes.isEmpty()) {
@@ -190,13 +187,13 @@ public class CtrCliente {
         // Llamamos al método del DAO
         if (daoCliente.eliminarCliente(id, estado)) {
             if (estado) {
-                msj = "✅ CLIENTE RESTAURADO";
+                msj = "CLIENTE RESTAURADO";
             } else {
-                msj = "✅ CLIENTE DADO DE BAJA";
+                msj = "CLIENTE DADO DE BAJA";
             }
             System.out.println(msj);
         } else {
-            msj = "❌ ERROR --> No se pudo actualizar el estado del cliente.";
+            msj = "ERROR --> No se pudo actualizar el estado del cliente.";
             System.err.println(msj);
         }
 
@@ -234,6 +231,5 @@ public class CtrCliente {
 
         return datos;
     }
-
 
 }

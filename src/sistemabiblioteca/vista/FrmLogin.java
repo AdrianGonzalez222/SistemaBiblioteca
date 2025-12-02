@@ -5,11 +5,11 @@ import sistemabiblioteca.controlador.Validacion;
 import sistemabiblioteca.controlador.CtrUsuario;
 
 public class FrmLogin extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmLogin.class.getName());
     private final Validacion val;
     private final CtrUsuario usu;
-    
+
     public FrmLogin() {
         this.val = new Validacion();
         this.usu = new CtrUsuario();
@@ -20,7 +20,7 @@ public class FrmLogin extends javax.swing.JFrame {
     private void initCustom() {
         val.cargarIcono(this);
     }
-    
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -140,22 +140,26 @@ public class FrmLogin extends javax.swing.JFrame {
         // TODO add your handling code here:     
         String username = txtUsername.getText().trim();
         String password = new String(txtPassword.getPassword());
-        String msj = usu.login(username, password); 
-                                                
+        String msj = usu.login(username, password);
+
         if (!msj.contains("ERROR")) {
             logger.info("LOGIN EXITOSO ID USUARIO --> " + msj);
-            
+
             // ABRIR MENU
-            FrmMenu menu = new FrmMenu(); 
-            menu.setVisible(true);           
-            this.dispose(); 
-            
+            FrmMenu menu = new FrmMenu();
+            menu.setLblBienvenido("Bienvenido usuario " + username + " !!!");
+            menu.setTxtUserId(msj);
+            menu.setTxtUser(username);
+            menu.setTxtPass(password);
+            menu.setVisible(true);
+            this.dispose();
+
         } else {
             logger.warning("LOGIN FALLIDO USUARIO --> " + username);
             JOptionPane.showMessageDialog(
-                    this, 
+                    this,
                     msj,
-                    "Error Login", 
+                    "Error Login",
                     JOptionPane.ERROR_MESSAGE
             );
         }

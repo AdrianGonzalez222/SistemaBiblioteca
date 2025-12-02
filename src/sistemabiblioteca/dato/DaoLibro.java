@@ -167,7 +167,7 @@ public class DaoLibro {
         try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, nombre);
             ps.setString(2, autor);
-            
+
             if (idLibro > 0) {
                 ps.setInt(3, idLibro); // ID EN UPDATE
             }
