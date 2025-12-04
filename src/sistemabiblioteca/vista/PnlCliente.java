@@ -5,6 +5,7 @@ import javax.swing.JOptionPane;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.table.DefaultTableModel;
 import sistemabiblioteca.controlador.CtrCliente;
+import sistemabiblioteca.controlador.Validacion;
 
 /**
  *
@@ -13,10 +14,12 @@ import sistemabiblioteca.controlador.CtrCliente;
 public class PnlCliente extends javax.swing.JPanel {
 
     private final CtrCliente ctrCliente;
+    private final Validacion val;
 
     public PnlCliente() {
         initComponents();
         this.ctrCliente = new CtrCliente();
+        this.val = new Validacion();
 
         configurarTabla();
         cargarTablaClientes(true);
@@ -80,11 +83,23 @@ public class PnlCliente extends javax.swing.JPanel {
             }
         });
 
+        txtTelefono.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyTyped(java.awt.event.KeyEvent evt) {
+                txtTelefonoKeyTyped(evt);
+            }
+        });
+
         jLabel8.setText("Telefono : ");
 
         jLabel9.setText("Email :");
 
         jLabel10.setText("Dirección : ");
+
+        txtCedula.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyTyped(java.awt.event.KeyEvent evt) {
+                txtCedulaKeyTyped(evt);
+            }
+        });
 
         jLabel11.setFont(new java.awt.Font("Segoe UI", 3, 18)); // NOI18N
         jLabel11.setText("MODULO CLIENTE");
@@ -439,6 +454,16 @@ public class PnlCliente extends javax.swing.JPanel {
         // TODO add your handling code here:
         aplicarBusqueda();
     }//GEN-LAST:event_txtBuscarActionPerformed
+
+    private void txtCedulaKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtCedulaKeyTyped
+        val.validarNumero(evt);
+        val.validarLongitud(evt,10);
+    }//GEN-LAST:event_txtCedulaKeyTyped
+
+    private void txtTelefonoKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtTelefonoKeyTyped
+        val.validarNumero(evt);
+        val.validarLongitud(evt,10);
+    }//GEN-LAST:event_txtTelefonoKeyTyped
 
     //metodos para configuracion y conexion.
     protected void setTpnC() {

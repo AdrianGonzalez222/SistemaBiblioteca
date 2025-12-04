@@ -7,6 +7,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import sistemabiblioteca.controlador.CtrMulta;
 import sistemabiblioteca.controlador.CtrPrestamo;
+import sistemabiblioteca.controlador.Validacion;
 
 /**
  *
@@ -16,11 +17,13 @@ public class PnlMulta extends javax.swing.JPanel {
 
     private final CtrMulta ctrMulta;
     private final CtrPrestamo ctrPrestamo;
+    private final Validacion val;
 
     public PnlMulta() {
         initComponents(); // NO BORRES ESTO
         ctrMulta = new CtrMulta();
         ctrPrestamo = new CtrPrestamo();
+        this.val = new Validacion();
         initCustom();
     }
 
@@ -129,6 +132,12 @@ public class PnlMulta extends javax.swing.JPanel {
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel4.setText("Motivo:");
+
+        txtMonto.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyTyped(java.awt.event.KeyEvent evt) {
+                txtMontoKeyTyped(evt);
+            }
+        });
 
         btnGuardar.setText("REGISTRAR MULTA");
         btnGuardar.addActionListener(new java.awt.event.ActionListener() {
@@ -491,6 +500,10 @@ public class PnlMulta extends javax.swing.JPanel {
     private void cmbFiltroEstadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbFiltroEstadoActionPerformed
         cargarTabla();
     }//GEN-LAST:event_cmbFiltroEstadoActionPerformed
+
+    private void txtMontoKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtMontoKeyTyped
+        val.validarNumero(evt);
+    }//GEN-LAST:event_txtMontoKeyTyped
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
