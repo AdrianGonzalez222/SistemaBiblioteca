@@ -8,6 +8,11 @@ import sistemabiblioteca.controlador.CtrCliente;
 import sistemabiblioteca.controlador.Validacion;
 
 /**
+ * Panel de Gestión de Clientes (Vista).
+ * <p>
+ * Provee la interfaz gráfica para registrar, editar, listar y dar de baja clientes.
+ * Incluye validaciones de entrada y manejo de eventos de usuario.
+ * </p>
  *
  * @author Ortuño Sanche Juliet Diocelin
  */
@@ -16,6 +21,10 @@ public class PnlCliente extends javax.swing.JPanel {
     private final CtrCliente ctrCliente;
     private final Validacion val;
 
+    /**
+     * Constructor del panel.
+     * Inicializa componentes, configura las tablas y carga los datos iniciales.
+     */
     public PnlCliente() {
         initComponents();
         this.ctrCliente = new CtrCliente();
@@ -346,6 +355,11 @@ public class PnlCliente extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_jrNombresActionPerformed
 
+    /**
+     * Acción del botón "Guardar".
+     * Recoge los datos del formulario y los envía al controlador para registrarlos.
+     * Muestra el resultado de la operación en un cuadro de diálogo.
+     */
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
         // TODO add your handling code here:
         String nombres = txtNombres.getText();
@@ -358,6 +372,11 @@ public class PnlCliente extends javax.swing.JPanel {
         mostrarResultado(mensaje);
     }//GEN-LAST:event_btnGuardarActionPerformed
 
+    /**
+     * Acción del botón "Editar".
+     * Envía los datos modificados de un cliente seleccionado al controlador para su actualización.
+     * Requiere que se haya seleccionado una fila de la tabla previamente.
+     */
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
         // TODO add your handling code here:
         int fila = tblCliente.getSelectedRow();
@@ -384,6 +403,10 @@ public class PnlCliente extends javax.swing.JPanel {
         mostrarResultado(mensaje);
     }//GEN-LAST:event_btnEditarActionPerformed
 
+    /**
+     * Acción del botón "Dar de Baja".
+     * Realiza un borrado lógico del cliente seleccionado, moviéndolo a la "Papelera" (lista de inactivos).
+     */
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
         // TODO add your handling code here:
         int fila = tblCliente.getSelectedRow();
@@ -413,6 +436,10 @@ public class PnlCliente extends javax.swing.JPanel {
         limpiarCampos();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
+    /**
+     * Acción del botón "Restaurar" (Pestaña Papelera).
+     * Reactiva un cliente que estaba dado de baja, devolviéndolo a la lista principal.
+     */
     private void btnRestaurarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRestaurarActionPerformed
         // TODO add your handling code here:
         int fila = tblClienteI.getSelectedRow();
@@ -470,6 +497,10 @@ public class PnlCliente extends javax.swing.JPanel {
         tbnClienteC.setSelectedIndex(0);
     }
 
+    /**
+     * Método para inicializar el modelo de la tabla de clientes.
+     * Define las columnas y oculta la columna ID (índice 0) para que no sea visible al usuario.
+     */
     private void configurarTabla() {
         String[] encabezados = {"ID", "Cédula", "Nombres", "Apellidos", "Correo", "Teléfono", "Dirección"};
 
@@ -488,6 +519,9 @@ public class PnlCliente extends javax.swing.JPanel {
         tblCliente.getColumnModel().getColumn(0).setPreferredWidth(0);
     }
 
+    /**
+     * Configura los botones de radio para los filtros de búsqueda.
+     */
     private void configurarBotonesBusqueda() {
         ButtonGroup grupoBusqueda = new ButtonGroup();
         // CORREGIDO: Usar jrCedula y jrNombres
@@ -503,6 +537,11 @@ public class PnlCliente extends javax.swing.JPanel {
         tblCliente.getSelectionModel().addListSelectionListener(this::tablaSelectionChanged);
     }
 
+    /**
+     * Carga los datos en la tabla principal de clientes.
+     *
+     * @param estado Filtro de estado para la carga (true = Activos).
+     */
     public void cargarTablaClientes(boolean estado) {
         // Acceder al modelo directamente desde la tabla
         // CORREGIDO: Usar tblCliente
@@ -519,6 +558,9 @@ public class PnlCliente extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Carga los datos en la tabla de la pestaña "Papelera" (Clientes inactivos).
+     */
     private void cargarTablaClientesInactivos() {
         Object[][] datos = ctrCliente.listaClientesInactivos();
 
@@ -535,7 +577,10 @@ public class PnlCliente extends javax.swing.JPanel {
         tblClienteI.getColumnModel().getColumn(0).setMaxWidth(0);
     }
 
-    // Evento que se dispara al hacer clic en una fila de la tabla
+    /**
+     * Listener para detectar cambios en la selección de la tabla.
+     * Llena los campos de texto con la información de la fila seleccionada para facilitar la edición.
+     */
     private void tablaSelectionChanged(ListSelectionEvent evt) {
         if (evt.getValueIsAdjusting() || tblCliente.getSelectedRow() == -1) {
             return;
@@ -558,6 +603,12 @@ public class PnlCliente extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Muestra un mensaje emergente con el resultado de una operación.
+     * Si es exitoso, limpia el formulario y recarga las tablas.
+     *
+     * @param mensaje Mensaje retornado por el controlador.
+     */
     private void mostrarResultado(String mensaje) {
         if (mensaje.startsWith("ERROR")) {
             JOptionPane.showMessageDialog(this, mensaje, "Error", JOptionPane.ERROR_MESSAGE);
@@ -569,6 +620,9 @@ public class PnlCliente extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Ejecuta la búsqueda de clientes según el filtro seleccionado (Cédula o Nombre).
+     */
     private void aplicarBusqueda() {
         String texto = txtBuscar.getText().trim();
         // Si está vacío, mostramos todos los activos
@@ -593,6 +647,10 @@ public class PnlCliente extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Restablece el formulario a su estado inicial.
+     * Limpia los campos de texto y reactiva el botón de guardar.
+     */
     private void limpiarCampos() {
         txtNombres.setText("");
         txtApellidos.setText("");
