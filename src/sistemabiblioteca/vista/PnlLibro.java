@@ -88,7 +88,7 @@ public class PnlLibro extends javax.swing.JPanel {
         DefaultTableModel modelo = (DefaultTableModel) tblActivo.getModel();
         modelo.setRowCount(0); // LIMPIAR TABLA
 
-        Object[][] datos = ctrLibro.listaLibros(true);
+        List<Object[]> datos = ctrLibro.listaLibros(true);
         if (datos != null) {
             for (Object[] fila : datos) {
                 modelo.addRow(fila);
@@ -100,7 +100,7 @@ public class PnlLibro extends javax.swing.JPanel {
         DefaultTableModel modelo = (DefaultTableModel) tblInactivo.getModel();
         modelo.setRowCount(0); // LIMPIAR TABLA
 
-        Object[][] datos = ctrLibro.listaLibros(false);
+        List<Object[]> datos = ctrLibro.listaLibros(false);
         if (datos != null) {
             for (Object[] fila : datos) {
                 modelo.addRow(fila);
