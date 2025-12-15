@@ -1,6 +1,8 @@
 package sistemabiblioteca.modelo;
 
 /**
+ * Clase Modelo que representa el detalle de un préstamo (Tabla intermedia).
+ * Vincula un préstamo con un libro específico y la cantidad solicitada.
  *
  * @author Chavez Jimenez Andres Eliceo
  */
@@ -9,12 +11,17 @@ public class DetallePrestamo {
     private int idDetallePrestamo;
     private int idLibro;
     private int cantidad;
-
-    private String nombreLibro;
+    private String nombreLibro; // Campo auxiliar para mostrar en tablas
 
     public DetallePrestamo() {
     }
-
+    
+    /**
+     * Constructor para crear un detalle antes de insertarlo en la BD.
+     * @param idLibro ID del libro a prestar.
+     * @param cantidad Cantidad de ejemplares.
+     * @param nombreLibro Nombre del libro (para visualización).
+     */
     public DetallePrestamo(int idLibro, int cantidad, String nombreLibro) {
         this.idLibro = idLibro;
         this.cantidad = cantidad;

@@ -12,11 +12,28 @@ import sistemabiblioteca.modelo.DetallePrestamo;
 import sistemabiblioteca.modelo.Prestamo;
 
 /**
+ * Clase de Acceso a Datos (DAO) para la entidad Préstamo.
+ * Maneja las operaciones CRUD y transacciones complejas que involucran
+ * múltiples tablas (prestamo, prestamo_libro, libro).
  *
  * @author Chavez Jimenez Andres Eliceo
  */
 public class DaoPrestamo {
 
+    /**
+     * Inserta un nuevo préstamo en la base de datos utilizando una TRANSACCIÓN.
+     * <p>Pasos que realiza:</p>
+     * <ol>
+     * <li>Inserta la cabecera en la tabla "prestamo".</li>
+     * <li>Obtiene el ID generado autoincremental.</li>
+     * <li>Inserta cada libro en la tabla "prestamo_libro".</li>
+     * <li>Actualiza (resta) el stock en la tabla "libro".</li>
+     * </ol>
+     * Si algo falla, se realiza un ROLLBACK para no dejar datos inconsistentes.
+     *
+     * @param prestamo Objeto con la información del préstamo y sus detalles.
+     * @return true si todo el proceso es exitoso, false si ocurre un error.
+     */
     public boolean insertPrestamo(Prestamo prestamo) {
 
         // 1. INSERT ajustado a tu imagen: idCliente, fechaVencimiento, estado, hayMulta
@@ -95,6 +112,19 @@ public class DaoPrestamo {
         }
     }
 
+    /**
+     * Finaliza un préstamo (Devolución) mediante una TRANSACCIÓN.
+     * <p>Pasos:</p>
+     * <ol>
+     * <li>Consulta los libros prestados para saber cuánto stock devolver.</li>
+     * <li>Actualiza el estado del préstamo a 'DEVUELTO' y establece la fecha de devolución.</li>
+     * <li>Suma la cantidad devuelta al stock de la tabla `libro`.</li>
+     * </ol>
+     *
+     * @param idPrestamo ID del préstamo a finalizar.
+     * @param motivoMulta true si se aplica multa, false en caso contrario.
+     * @return true si la devolución se procesa correctamente.
+     */
     public boolean updateFinalizarPrestamo(long idPrestamo, boolean motivoMulta) { // long
         String sqlUpdatePrestamo = "UPDATE prestamo SET estado = 'DEVUELTO', fechaDevolucion = NOW(), hayMulta = ? WHERE id = ?";
         String sqlSelectDetalles = "SELECT idLibro, cantidad FROM prestamo_libro WHERE idPrestamo = ?";
@@ -166,6 +196,13 @@ public class DaoPrestamo {
         }
     }
 
+    /**
+     * Obtiene una lista de préstamos filtrados por estado para mostrar en la tabla.
+     * Realiza un JOIN con la tabla Cliente para mostrar nombres en lugar de IDs.
+     *
+     * @param estado Estado a filtrar ("PENDIENTE", "DEVUELTO" o "TODOS").
+     * @return Lista de arreglos de objetos con los datos formateados para la tabla.
+     */
     public List<Object[]> selectPrestamos(String estado) {
         List<Object[]> lista = new ArrayList<>();
         String sql = """
@@ -215,6 +252,13 @@ public class DaoPrestamo {
         return lista;
     }
 
+    /**
+     * Recupera los detalles (libros) de un préstamo específico.
+     * Usado para mostrar qué libros tiene un préstamo cuando se selecciona en la tabla.
+     *
+     * @param idPrestamo ID del préstamo a consultar.
+     * @return Lista de objetos con Nombre, Autor, Editorial, Categoría y Cantidad.
+     */
     public List<Object[]> selectDetallesPrestamo(long idPrestamo) { // long
         List<Object[]> lista = new ArrayList<>();
         String sql = """
@@ -245,6 +289,10 @@ public class DaoPrestamo {
         return lista;
     }
 
+    /**
+     * Obtiene la lista de clientes activos para llenar el ComboBox de la vista.
+     * @return Lista de objetos con ID, Cédula y Nombres completos.
+     */
     public List<Object[]> selectClientesActivos() {
         List<Object[]> lista = new ArrayList<>();
         String sql = "SELECT id, cedula, nombres, apellidos FROM cliente WHERE estado = true ORDER BY nombres ASC";
@@ -265,6 +313,10 @@ public class DaoPrestamo {
         return lista;
     }
 
+    /**
+     * Obtiene los libros disponibles (estado activo y stock > 0).
+     * @return Lista de objetos con datos del libro para la tabla de selección.
+     */
     public List<Object[]> selectLibrosDisponibles() {
         List<Object[]> lista = new ArrayList<>();
         // Corregido para traer 6 columnas (incluyendo ID, Editorial, Categoria)

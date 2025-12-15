@@ -10,11 +10,22 @@ import sistemabiblioteca.modelo.Cliente;
 import sistemabiblioteca.ConexionDB;
 
 /**
+ * Clase de Acceso a Datos (DAO) para la entidad Cliente.
+ * <p>
+ * Provee métodos para realizar operaciones CRUD (Crear, Leer, Actualizar, Eliminar)
+ * y búsquedas específicas en la base de datos.
+ * </p>
  *
  * @author Ortuño Sanche Juliet Diocelin
  */
 public class DaoCliente {
 
+    /**
+     * Inserta un nuevo registro de cliente en la base de datos.
+     *
+     * @param cliente Objeto {@link Cliente} con la información a persistir.
+     * @return true si la inserción fue exitosa (se afectó al menos una fila), false en caso contrario.
+     */
     public boolean agregarCliente(Cliente cliente) {
         boolean insert = false;
         String sql = "INSERT INTO cliente (nombres, apellidos, cedula, correo, telefono, direccion) VALUES (?, ?, ?, ?, ?, ?)";
@@ -40,6 +51,12 @@ public class DaoCliente {
         return insert;
     }
 
+    /**
+     * Obtiene una lista de clientes filtrados por su estado (Activos o Inactivos).
+     *
+     * @param estado true para listar clientes activos, false para los dados de baja.
+     * @return Una {@link List} de objetos Cliente encontrados.
+     */
     public List<Cliente> listarClientes(boolean estado) {
         List<Cliente> listaC = new ArrayList<>();
 
@@ -75,6 +92,13 @@ public class DaoCliente {
         return listaC;
     }
 
+    /**
+     * Actualiza la información básica de un cliente existente.
+     * No modifica la cédula (por seguridad) ni el estado.
+     *
+     * @param cliente Objeto Cliente con los nuevos datos y el ID del registro a modificar.
+     * @return true si la actualización se realizó correctamente.
+     */
     public boolean actualizarCliente(Cliente cliente) {
         boolean actualizar = false;
         String sql = """
@@ -102,6 +126,13 @@ public class DaoCliente {
         return actualizar;
     }
 
+    /**
+     * Realiza el borrado lógico o restauración de un cliente cambiando su campo 'estado'.
+     *
+     * @param id ID del cliente a modificar.
+     * @param estado Nuevo estado (true = Restaurar, false = Dar de baja).
+     * @return true si el cambio de estado fue exitoso.
+     */
     public boolean eliminarCliente(int id, boolean estado) {
         boolean update = false;
         String sql = "UPDATE cliente SET estado = ? WHERE id = ?";
@@ -123,6 +154,14 @@ public class DaoCliente {
         return update;
     }
 
+    /**
+     * Método alternativo para cambiar el estado de un cliente.
+     * (Nota: Cumple función similar a 'eliminarCliente', mantenido por compatibilidad).
+     *
+     * @param idCliente ID del cliente.
+     * @param nuevoEstado Nuevo valor booleano para el estado.
+     * @return true si la actualización fue exitosa.
+     */
     public boolean actualizarEstadoCliente(int idCliente, boolean nuevoEstado) {
         String sql = "UPDATE cliente SET estado = ? WHERE id = ?";
 
@@ -139,6 +178,15 @@ public class DaoCliente {
         }
     }
 
+    /**
+     * Verifica si una cédula ya está registrada en la base de datos para otro usuario.
+     * Se utiliza para validar duplicados antes de guardar o actualizar.
+     *
+     * @param cedula El número de cédula a verificar.
+     * @param id El ID del cliente actual (en caso de actualización, para excluirse a sí mismo). 
+     * Enviar 0 si es un registro nuevo.
+     * @return true si la cédula ya existe, false si está disponible.
+     */
     public boolean existeCedula(String cedula, int id) {
         String sql = "SELECT COUNT(*) FROM cliente WHERE cedula = ? AND id != ?";
         int count = 0;
@@ -160,10 +208,21 @@ public class DaoCliente {
         return count > 0;
     }
 
+    /**
+     * Wrapper para listar clientes inactivos (Papelera).
+     * @return Lista de clientes con estado = false.
+     */
     public List<Cliente> listarClienteInactivos() {
         return listarClientes(false);
     }
 
+    /**
+     * Busca clientes activos cuya cédula comience con el texto proporcionado.
+     * Utiliza SQL LIKE para búsqueda parcial.
+     *
+     * @param texto Fragmento inicial de la cédula a buscar.
+     * @return Lista de clientes coincidentes.
+     */
     public List<Cliente> buscarPorCedula(String texto) {
         List<Cliente> lista = new ArrayList<>();
         String sql = "SELECT * FROM cliente WHERE estado = true AND cedula LIKE ?";
@@ -192,6 +251,12 @@ public class DaoCliente {
         return lista;
     }
 
+    /**
+     * Busca clientes activos por coincidencia en Nombres o Apellidos.
+     *
+     * @param texto Texto a buscar dentro de nombres o apellidos.
+     * @return Lista de clientes coincidentes.
+     */
     public List<Cliente> buscarPorNombres(String texto) {
         List<Cliente> lista = new ArrayList<>();
         String sql = "SELECT * FROM cliente WHERE estado = true AND (nombres LIKE ? OR apellidos LIKE ?)";
