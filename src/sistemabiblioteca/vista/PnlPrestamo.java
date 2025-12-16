@@ -9,6 +9,9 @@ import javax.swing.table.TableRowSorter;
 import sistemabiblioteca.controlador.CtrPrestamo;
 
 /**
+ * Panel de Interfaz Gráfica para la gestión de Préstamos.
+ * Permite registrar nuevos préstamos (seleccionando cliente y libros)
+ * y finalizar préstamos existentes.
  *
  * @author Chavez Jimenez Andres Eliceo
  */
@@ -21,7 +24,11 @@ public class PnlPrestamo extends javax.swing.JPanel {
         this.ctrPrestamo = new CtrPrestamo();
         initCustom();
     }
-
+    /**
+     * Inicialización personalizada de componentes visuales.
+     * Configura los grupos de botones, formatos de fecha, modelos de combobox
+     * y la visibilidad inicial de las tablas.
+     */
     private void initCustom() {
         // Grupos de Botones
         buttonGroup1.add(rbNombreRegistrar);
@@ -47,7 +54,13 @@ public class PnlPrestamo extends javax.swing.JPanel {
 
         setDetallesVisible(false);
     }
-
+    
+    /**
+     * Controla la visibilidad de los componentes en la pestaña de consultas.
+     * Se activa cuando el usuario selecciona un préstamo de la tabla.
+     *
+     * @param visible true para mostrar la tabla de detalles y botón finalizar, false para ocultar.
+     */
     private void setDetallesVisible(boolean visible) {
         jScrollPane4.setVisible(visible);       // Tabla de libros
         lblMulta.setVisible(visible);           // Etiqueta Multa
@@ -55,6 +68,12 @@ public class PnlPrestamo extends javax.swing.JPanel {
         btnFinalizarPrestamo.setVisible(visible); // Botón Finalizar
     }
 
+    /**
+     * Método utilitario para ocultar la columna 0 (ID) de una JTable.
+     * El ID sigue existiendo en el modelo pero no es visible para el usuario.
+     *
+     * @param tabla La JTable a modificar.
+     */
     private void ocultarColumnaID(javax.swing.JTable tabla) {
         if (tabla.getColumnModel().getColumnCount() > 0) {
             tabla.getColumnModel().getColumn(0).setMinWidth(0);
@@ -64,6 +83,11 @@ public class PnlPrestamo extends javax.swing.JPanel {
         tabla.getTableHeader().setReorderingAllowed(false);
     }
 
+    /**
+     * Carga todos los datos iniciales necesarios desde la base de datos.
+     * Llena el ComboBox de clientes, la tabla de libros disponibles y
+     * la tabla de historial de préstamos.
+     */
     public void cargarDatosIniciales() {
         limpiarFormularioRegistro();
         limpiarFormularioConsulta();
@@ -88,6 +112,10 @@ public class PnlPrestamo extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Restablece los campos del formulario de "Registrar Préstamo" a su estado original.
+     * Limpia selección de cliente, fechas, carrito de libros y filtros.
+     */
     private void limpiarFormularioRegistro() {
         // 1. Resetear Cliente
         if (cmbClientes.getItemCount() > 0) {
@@ -114,6 +142,9 @@ public class PnlPrestamo extends javax.swing.JPanel {
         rbNombreRegistrar.setSelected(true);
     }
 
+    /**
+     * Limpia los filtros y selecciones en la pestaña de "Consultar Préstamo".
+     */
     private void limpiarFormularioConsulta() {
         txtBuscarCliente.setText("");
         dtcFechaPrestamo.setDate(null);
@@ -133,6 +164,12 @@ public class PnlPrestamo extends javax.swing.JPanel {
         tblClientes.clearSelection(); // Quitar selección de la tabla principal
     }
 
+    /**
+     * Aplica un filtro de búsqueda dinámico a una tabla.
+     * * @param tabla La JTable a filtrar.
+     * @param txt El JTextField de donde se obtiene el texto.
+     * @param columnaIndice El índice de la columna sobre la cual buscar.
+     */
     private void filtrarTabla(javax.swing.JTable tabla, javax.swing.JTextField txt, int columnaIndice) {
         // 1. Obtener el modelo
         DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
@@ -209,7 +246,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
         lblFechaVen.setText("Fecha Vencimiento:");
 
         lblModuloLibro.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblModuloLibro.setText("Modulo de Libro");
+        lblModuloLibro.setText("Modulo de Prestamo");
 
         cmbClientes.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Seleccione", " " }));
 
@@ -553,6 +590,13 @@ public class PnlPrestamo extends javax.swing.JPanel {
 
     }//GEN-LAST:event_txtBuscarLibroKeyReleased
 
+    // --- Métodos de Eventos (Lógica Principal) ---
+
+    /**
+     * Acción del botón "Agregar Libro".
+     * Mueve un libro de la tabla "Disponibles" a la tabla "A Prestar" (Carrito),
+     * validando el stock y evitando duplicados.
+     */
     private void btnAgregarLibroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarLibroActionPerformed
         // 1. Verificar si seleccionó un libro
         int filaSel = tblLibro.getSelectedRow();
@@ -598,6 +642,10 @@ public class PnlPrestamo extends javax.swing.JPanel {
         modeloDisponibles.setValueAt(stockActual - 1, filaModelo, 5);
     }//GEN-LAST:event_btnAgregarLibroActionPerformed
 
+    /**
+     * Acción del botón "Registrar Préstamo".
+     * Recopila los datos de la vista y llama al controlador para guardar la transacción.
+     */
     private void btnQuitarLibroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuitarLibroActionPerformed
         int filaSel = tblLibroPrestar.getSelectedRow();
         if (filaSel == -1) {
@@ -626,6 +674,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_btnQuitarLibroActionPerformed
 
+    
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
         // Verificar si el usuario realmente quiere limpiar
         int confirmacion = JOptionPane.showConfirmDialog(
@@ -642,6 +691,10 @@ public class PnlPrestamo extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
+    /**
+     * Acción del botón "Registrar Préstamo".
+     * Recopila los datos de la vista y llama al controlador para guardar la transacción.
+     */
     private void btnRegistrarPrestamoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarPrestamoActionPerformed
         // 1. Obtener Cliente seleccionado del ComboBox
         Object clienteSeleccionado = cmbClientes.getSelectedItem();
@@ -680,6 +733,10 @@ public class PnlPrestamo extends javax.swing.JPanel {
         filtrarTabla(tblClientes, txtBuscarCliente, columnaBuscar);
     }//GEN-LAST:event_txtBuscarClienteKeyReleased
 
+    /**
+     * Acción del botón "Finalizar Préstamo".
+     * Marca el préstamo como devuelto y gestiona la multa si aplica.
+     */
     private void btnFinalizarPrestamoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFinalizarPrestamoActionPerformed
         int filaSel = tblClientes.getSelectedRow();
         if (filaSel == -1) {
@@ -703,7 +760,11 @@ public class PnlPrestamo extends javax.swing.JPanel {
             }
         }
     }//GEN-LAST:event_btnFinalizarPrestamoActionPerformed
-
+    
+    /**
+     * Acción al hacer clic en la tabla de Préstamos (Historial).
+     * Carga los detalles (libros) del préstamo seleccionado en la tabla inferior.
+     */
     private void tblClientesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblClientesMouseClicked
         int filaSel = tblClientes.getSelectedRow();
         if (filaSel == -1) {

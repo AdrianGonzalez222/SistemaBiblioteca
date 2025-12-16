@@ -1,5 +1,6 @@
 package sistemabiblioteca.controlador;
 
+import java.util.ArrayList;
 import java.util.List;
 import sistemabiblioteca.dato.DaoLibro;
 import sistemabiblioteca.modelo.Libro;
@@ -12,10 +13,33 @@ public class CtrLibro {
 
     private final DaoLibro daoLibro;
 
+    /**
+     * Constructor que crea el DaoLibro.
+     */
     public CtrLibro() {
         this.daoLibro = new DaoLibro();
     }
 
+    /**
+     * Constructor para pruebas con JUnit.
+     *
+     * @param daoLibro variable para test
+     */
+    public CtrLibro(DaoLibro daoLibro) {
+        this.daoLibro = daoLibro;
+    }
+
+    /**
+     * METODO PARA GUARDAR UN NUEVO LIBRO.
+     *
+     * @param nombre Nombre del Libro
+     * @param descripcion Detalles adicionales del Libro
+     * @param autor Autor al que pertenece el Libro
+     * @param editorial Editorial al que pertenece el Libro
+     * @param categoria Categoria al que pertenece el Libro
+     * @param copiasStr Copias existententes del Libro
+     * @return Mensaje de guardado exitoso o error
+     */
     public String guardarLibro(String nombre, String descripcion, String autor, String editorial, String categoria, String copiasStr) {
         String msj;
         int copias;
@@ -26,12 +50,24 @@ public class CtrLibro {
             return msj;
         }
 
-        if (autor == null || autor.trim().isEmpty() || autor.trim().equalsIgnoreCase("Seleccione")) {
-            msj = "ERROR --> DEBE SELECCIONAR UN AUTOR VÁLIDO";
+        if (autor == null || autor.trim().isEmpty() || "Seleccione".equalsIgnoreCase(autor.trim())) {
+            msj = "ERROR --> DEBE SELECCIONAR UN AUTOR VALIDO";
             System.err.println(msj);
             return msj;
         }
 
+        if (editorial == null || editorial.trim().isEmpty() || "Seleccione".equalsIgnoreCase(editorial.trim())) {
+            msj = "ERROR --> DEBE SELECCIONAR UNA EDITORIAL VALIDA";
+            System.err.println(msj);
+            return msj;
+        }
+        
+        if (categoria == null || categoria.trim().isEmpty() || "Seleccione".equalsIgnoreCase(categoria.trim())) {
+            msj = "ERROR --> DEBE SELECCIONAR UNA CATEGORIA VALIDA";
+            System.err.println(msj);
+            return msj;
+        }
+        
         try {
             if (copiasStr == null || copiasStr.trim().isEmpty()) {
                 copias = 0;
@@ -77,6 +113,19 @@ public class CtrLibro {
         return msj;
     }
 
+    /**
+     * METODO PARA ACTUALIZAR DATOS DE UN LIBRO EXISTENTE.
+     *
+     * @param idStr Id del libro a actualizar
+     * @param nombre Nombre del Libro
+     * @param descripcion Detalles adicionales del Libro
+     * @param autor Autor al que pertenece el Libro
+     * @param editorial Editorial al que pertenece el Libro
+     * @param categoria Categoria al que pertenece el Libro
+     * @param copiasIngresarStr Copias que se adicionan al inventario del Libro
+     * @param copiasDisponiblesStr Copias actuales que contiene el Libro
+     * @return Mensaje de actualizacion exitosa o error
+     */
     public String actualizarLibro(String idStr, String nombre, String descripcion, String autor, String editorial, String categoria, String copiasIngresarStr, String copiasDisponiblesStr) {
         String msj;
         int id;
@@ -90,7 +139,9 @@ public class CtrLibro {
             }
             id = Integer.parseInt(idStr.trim());
         } catch (NumberFormatException e) {
-            return "ERROR --> ID DE LIBRO NO VALIDO.";
+            msj = "ERROR --> ID DE LIBRO NO VALIDO.";
+            System.err.println(msj);
+            return msj;
         }
 
         if (nombre == null || nombre.trim().isEmpty()) {
@@ -99,8 +150,8 @@ public class CtrLibro {
             return msj;
         }
 
-        if (autor == null || autor.trim().isEmpty() || autor.trim().equalsIgnoreCase("Seleccione")) {
-            msj = "ERROR --> DEBE SELECCIONAR UN AUTOR VÁLIDO";
+        if (autor == null || autor.trim().isEmpty() || "Seleccione".equalsIgnoreCase(autor.trim())) {
+            msj = "ERROR --> DEBE SELECCIONAR UN AUTOR VALIDO";
             System.err.println(msj);
             return msj;
         }
@@ -158,53 +209,85 @@ public class CtrLibro {
         return msj;
     }
 
-    public Object[][] listaLibros(boolean estado) {
+    /**
+     * METODO PARA LISTAR LIBROS EXISTENTES
+     *
+     * @param estado Indica si la lista es de activos o inactivos
+     * @return Lista donde cada elemento es un arreglo con datos de Libro
+     */
+    public List<Object[]> listaLibros(boolean estado) {
         List<Libro> libros = daoLibro.selectLibros(estado);
+        List<Object[]> listaFilas = new ArrayList<>();
 
-        if (libros == null || libros.isEmpty()) {
-            return new Object[0][7];
+        if (libros != null && !libros.isEmpty()) {
+            for (Libro libro : libros) {
+                Object[] fila = new Object[]{
+                    libro.getId(),
+                    libro.getNombre(),
+                    libro.getDescripcion(),
+                    libro.getAutor(),
+                    libro.getEditorial(),
+                    libro.getCategoria(),
+                    libro.getCopias()
+                };
+
+                listaFilas.add(fila);
+            }
         }
 
-        // TRANSFORMAR LISTA<MODELO> a OBJECT[][]
-        Object[][] datos = new Object[libros.size()][7];
-        for (int i = 0; i < libros.size(); i++) {
-            Libro libro = libros.get(i);
-            datos[i][0] = libro.getId();
-            datos[i][1] = libro.getNombre();
-            datos[i][2] = libro.getDescripcion();
-            datos[i][3] = libro.getAutor();
-            datos[i][4] = libro.getEditorial();
-            datos[i][5] = libro.getCategoria();
-            datos[i][6] = libro.getCopias();
-        }
-
-        return datos;
+        return listaFilas;
     }
 
+    /**
+     * METODO PARA CONSULTAR AUTORES REGISTRADOS
+     *
+     * @return Lista de autores disponibles
+     */
     public List<String> listaAutores() {
         return daoLibro.selectDistinct("autor");
     }
 
+    /**
+     * METODO PARA CONSULTAR CATEGORIAS REGISTRADAS
+     *
+     * @return Lista de categorias disponibles
+     */
     public List<String> listaCategorias() {
         return daoLibro.selectDistinct("categoria");
     }
 
+    /**
+     * METODO PARA CONSULTAR EDITORIALES REGISTRADAS
+     *
+     * @return Lista de editoriales disponibles
+     */
     public List<String> listaEditoriales() {
         return daoLibro.selectDistinct("editorial");
     }
 
+    /**
+     * METODO PARA ACTUALIZAR ESTADO DE UN LIBRO
+     *
+     * @param idStr ID del libro como cadena
+     * @param estado Valor de activo o inactivo segun sea el caso
+     * @return Mensaje de actualizacion exitosa o error
+     */
     public String actualizarEstadoLibro(String idStr, boolean estado) {
         String msj;
         int id;
 
         try {
             if (idStr == null || idStr.trim().isEmpty()) {
-                return "ERROR --> DEBE SELECCIONAR UN LIBRO DE LA TABLA.";
+                msj = "ERROR --> DEBE SELECCIONAR UN LIBRO DE LA TABLA.";
+                System.err.println(msj);
+                return msj;
             }
 
             id = Integer.parseInt(idStr.trim());
         } catch (NumberFormatException e) {
-            return "ERROR --> ID DE LIBRO NO ES VALIDO.";
+            msj = "ERROR --> ID DE LIBRO NO ES VALIDO: " + e;
+            System.err.println(msj);
+            return msj;
         }
 
         if (daoLibro.updateEstadoLibro(id, estado)) {

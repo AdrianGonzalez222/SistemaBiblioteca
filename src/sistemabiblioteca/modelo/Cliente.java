@@ -3,8 +3,13 @@ package sistemabiblioteca.modelo;
 import java.time.LocalDate;
 
 /**
+ * Clase Modelo que representa la entidad "Cliente" en el sistema.
+ * <p>
+ * Contiene la información personal del usuario que solicita préstamos,
+ * incluyendo sus datos de contacto y su estado (Activo/Inactivo).
+ * </p>
  *
- * @author Ortuño Sanche Juliet Diocelin
+ * @author Ortuño Sanchez Juliet Diocelin
  */
 public class Cliente {
 
@@ -18,9 +23,24 @@ public class Cliente {
     private LocalDate fecha_registro;
     private Boolean estado;
 
+    /**
+     * Constructor vacío por defecto.
+     */
     public Cliente() {
     }
 
+    /**
+     * Constructor con todos los campos para instanciación completa.
+     * @param id Identificador único del cliente (Primary Key).
+     * @param nombres Nombres completos.
+     * @param apellidos Apellidos completos.
+     * @param cedula Número de cédula o identificación.
+     * @param correo Dirección de correo electrónico.
+     * @param telefono Número de contacto.
+     * @param direccion Domicilio del cliente.
+     * @param fecha_registro Fecha en la que se dio de alta al cliente.
+     * @param estado Estado lógico del cliente en el sistema.
+     */
     public Cliente(int id, String nombres, String apellidos, String cedula, String correo, String telefono, String direccion, LocalDate fecha_registro, Boolean estado) {
         this.id = id;
         this.nombres = nombres;

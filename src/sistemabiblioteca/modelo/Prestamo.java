@@ -4,6 +4,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
+ * Clase Modelo que representa la entidad "Préstamo" en el sistema.
+ * Contiene la información general de la transacción, como el cliente,
+ * las fechas relevantes y el estado actual.
  *
  * @author Chavez Jimenez Andres Eliceo
  */
@@ -11,17 +14,30 @@ public class Prestamo {
 
     private int idPrestamo;
     private int idCliente;
-    private LocalDate fechaPrestamo;
-    private LocalDate fechaVencimiento;
-    private LocalDate fechaDevolucion;
-    private String estado; //PENDIENTE, DEVUELTO
-    private boolean hayMulta;
+    private LocalDate fechaPrestamo;    // Fecha de creación (automática en BD)
+    private LocalDate fechaVencimiento; // Fecha límite para devolver
+    private LocalDate fechaDevolucion;  // Fecha real de devolución
+    private String estado;              // Ej: "PENDIENTE", "DEVUELTO"
+    private boolean hayMulta;           // Indica si se generó multa al cerrar
 
-    private List<DetallePrestamo> detalles; // Representa la lista de libros a prestar 
-
+    /** Lista de libros asociados a este préstamo (Detalle). */
+    private List<DetallePrestamo> detalles;
+    
+    /** Constructor vacío por defecto. */
     public Prestamo() {
     }
 
+    /**
+     * Constructor con todos los atributos para instanciación completa.
+     * @param idPrestamo ID único del préstamo.
+     * @param idCliente ID del cliente que realiza el préstamo.
+     * @param fechaPrestamo Fecha de registro.
+     * @param fechaVencimiento Fecha tope de devolución.
+     * @param fechaDevolucion Fecha en que se devolvieron los libros.
+     * @param estado Estado actual del préstamo.
+     * @param hayMulta Indicador de penalización.
+     * @param detalles Lista de libros incluidos.
+     */
     public Prestamo(int idPrestamo, int idCliente, LocalDate fechaPrestamo, LocalDate fechaVencimiento, LocalDate fechaDevolucion, String estado, boolean hayMulta, List<DetallePrestamo> detalles) {
         this.idPrestamo = idPrestamo;
         this.idCliente = idCliente;
