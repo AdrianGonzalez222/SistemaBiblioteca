@@ -10,6 +10,9 @@ import sistemabiblioteca.controlador.CtrPrestamo;
 import sistemabiblioteca.controlador.Validacion;
 
 /**
+ * Panel de Interfaz Gráfica (Vista) para la gestión del módulo de Multas.
+ * Permite al usuario registrar nuevas sanciones, visualizar el historial,
+ * realizar pagos y anulaciones, y filtrar la información.
  *
  * @author Aguilar Villafuerte Daniel Mateo
  */
@@ -19,14 +22,23 @@ public class PnlMulta extends javax.swing.JPanel {
     private final CtrPrestamo ctrPrestamo;
     private final Validacion val;
 
+    /**
+     * Constructor del panel. Inicializa los componentes visuales, instancia los
+     * controladores y configura la vista inicial.
+     */
     public PnlMulta() {
-        initComponents(); // NO BORRES ESTO
+        initComponents();
         ctrMulta = new CtrMulta();
         ctrPrestamo = new CtrPrestamo();
         this.val = new Validacion();
         initCustom();
     }
 
+    /**
+     * Configuración personalizada de componentes que no se maneja en el
+     * diseñador visual. Carga los combos, configura la tabla (oculta ID) y
+     * bloquea el reordenamiento de columnas.
+     */
     private void initCustom() {
         cmbCliente.setModel(ctrPrestamo.comboClientes());
         cmbFiltroEstado.setSelectedItem("TODAS");
@@ -42,6 +54,10 @@ public class PnlMulta extends javax.swing.JPanel {
         tblMultas.getTableHeader().setReorderingAllowed(false);
     }
 
+    /**
+     * Obtiene los datos desde el controlador y rellena la tabla de multas
+     * (tblMultas). Aplica el filtro seleccionado en el ComboBox de estado.
+     */
     private void cargarTabla() {
         String estado = cmbFiltroEstado.getSelectedItem().toString();
         DefaultTableModel modelo = (DefaultTableModel) tblMultas.getModel();
@@ -55,6 +71,9 @@ public class PnlMulta extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Restablece los campos del formulario de registro a su estado inicial.
+     */
     private void limpiarFormulario() {
         cmbCliente.setSelectedIndex(0);
         cmbPrestamo.removeAllItems();
@@ -366,7 +385,10 @@ public class PnlMulta extends javax.swing.JPanel {
 
         getAccessibleContext().setAccessibleName("");
     }// </editor-fold>//GEN-END:initComponents
-
+    /**
+     * Evento al teclear en el combo Prestamo (Autocompletado). Carga
+     * dinámicamente los préstamos asociados al cliente seleccionado.
+     */
     private void cmbPrestamoKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_cmbPrestamoKeyTyped
         String cliente = (String) cmbCliente.getSelectedItem();
         cmbPrestamo.removeAllItems();
@@ -379,7 +401,10 @@ public class PnlMulta extends javax.swing.JPanel {
             }
         }
     }//GEN-LAST:event_cmbPrestamoKeyTyped
-
+    /**
+     * Evento al seleccionar un Cliente de la lista. Actualiza el combo de
+     * préstamos con los registros pertenecientes a ese cliente.
+     */
     private void cmbClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbClienteActionPerformed
         String cliente = (String) cmbCliente.getSelectedItem();
         cmbPrestamo.removeAllItems();
@@ -392,7 +417,11 @@ public class PnlMulta extends javax.swing.JPanel {
             }
         }
     }//GEN-LAST:event_cmbClienteActionPerformed
-
+    /**
+     * Acción del botón Guardar. Recolecta los datos de la vista, invoca al
+     * controlador para registrar y muestra el mensaje resultante (Éxito o
+     * Error).
+     */
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
         String cliente = (String) cmbCliente.getSelectedItem();
         String prestamo = (String) cmbPrestamo.getSelectedItem();
@@ -409,7 +438,10 @@ public class PnlMulta extends javax.swing.JPanel {
             cargarTabla();
         }
     }//GEN-LAST:event_btnGuardarActionPerformed
-
+    /**
+     * Acción del botón Limpiar. Borra el contenido de los campos de texto y
+     * reinicia los combos.
+     */
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
         limpiarFormulario();
     }//GEN-LAST:event_btnLimpiarActionPerformed
@@ -417,11 +449,17 @@ public class PnlMulta extends javax.swing.JPanel {
     private void txtMotivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtMotivoActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtMotivoActionPerformed
-
+    /**
+     * Acción del botón Refrescar. Vuelve a cargar los datos de la tabla desde
+     * la base de datos.
+     */
     private void btnRefrescarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefrescarActionPerformed
         cargarTabla();
     }//GEN-LAST:event_btnRefrescarActionPerformed
-
+    /**
+     * Acción del botón Anular. Verifica que la fila seleccionada no esté ya
+     * pagada y solicita confirmación antes de realizar el borrado lógico.
+     */
     private void btnAnularActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnularActionPerformed
         int fila = tblMultas.getSelectedRow();
         if (fila == -1) {
@@ -442,7 +480,11 @@ public class PnlMulta extends javax.swing.JPanel {
             cargarTabla();
         }
     }//GEN-LAST:event_btnAnularActionPerformed
-
+    /**
+     * Acción del botón Modificar. Permite editar el monto y motivo de una
+     * multa, solo si su estado es PENDIENTE. Utiliza cuadros de diálogo
+     * (InputDialog) para capturar los nuevos valores.
+     */
     private void btnModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarActionPerformed
         int fila = tblMultas.getSelectedRow();
         if (fila == -1) {
@@ -468,7 +510,10 @@ public class PnlMulta extends javax.swing.JPanel {
             }
         }
     }//GEN-LAST:event_btnModificarActionPerformed
-
+    /**
+     * Acción del botón Pagar. Registra el pago de una multa seleccionada
+     * cambiando su estado a PAGADA.
+     */
     private void btnPagarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPagarActionPerformed
         int fila = tblMultas.getSelectedRow();
         if (fila == -1) {
@@ -489,22 +534,30 @@ public class PnlMulta extends javax.swing.JPanel {
             cargarTabla();
         }
     }//GEN-LAST:event_btnPagarActionPerformed
-
+    /**
+     * Evento al escribir en el campo de búsqueda. Filtra dinámicamente la tabla
+     * basándose en una expresión regular (Cédula o Cliente).
+     */
     private void txtBuscarKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtBuscarKeyReleased
         DefaultTableModel model = (DefaultTableModel) tblMultas.getModel();
         TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
         tblMultas.setRowSorter(sorter);
         sorter.setRowFilter(RowFilter.regexFilter("(?i)" + txtBuscar.getText(), 1, 2));
     }//GEN-LAST:event_txtBuscarKeyReleased
-
+    /**
+     * Evento al cambiar el ComboBox de filtro de estado. Recarga la tabla
+     * mostrando solo las multas que coinciden con el estado seleccionado.
+     */
     private void cmbFiltroEstadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbFiltroEstadoActionPerformed
         cargarTabla();
     }//GEN-LAST:event_cmbFiltroEstadoActionPerformed
-
+    /**
+     * Validación de entrada para el campo Monto. Solo permite escribir
+     * caracteres numéricos.
+     */
     private void txtMontoKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtMontoKeyTyped
         val.validarNumero(evt);
     }//GEN-LAST:event_txtMontoKeyTyped
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAnular;
@@ -533,4 +586,25 @@ public class PnlMulta extends javax.swing.JPanel {
     private javax.swing.JTextField txtMonto;
     private javax.swing.JTextField txtMotivo;
     // End of variables declaration//GEN-END:variables
+}
+
+class ItemCombo {
+
+    private int id;
+    private String texto; // Aquí guardaremos "Cédula - Nombre"
+
+    public ItemCombo(int id, String texto) {
+        this.id = id;
+        this.texto = texto;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    // ESTO ES LO QUE VERÁ EL USUARIO (Solo el texto, sin ID)
+    @Override
+    public String toString() {
+        return texto;
+    }
 }

@@ -10,12 +10,21 @@ import sistemabiblioteca.ConexionDB;
 import sistemabiblioteca.modelo.Multa;
 
 /**
+ * Clase de Acceso a Datos (DAO) para la gestión de Multas en la base de datos.
+ * Contiene los métodos para realizar operaciones CRUD y consultas relacionadas.
  *
  * @author Aguilar Villafuerte Daniel Mateo
  */
 public class DaoMulta {
 
-    // Registrar Multa
+    /**
+     * Inserta un nuevo registro de multa en la base de datos con estado
+     * PENDIENTE.
+     *
+     * @param multa Objeto Multa que contiene la información a registrar
+     * (cliente, préstamo, monto, motivo).
+     * @return true si la inserción fue exitosa, false si ocurrió un error.
+     */
     public boolean insertMulta(Multa multa) {
         String sql = "INSERT INTO multa (idCliente, idPrestamo, monto, motivo, fechaGeneracion, estado) VALUES (?, ?, ?, ?, NOW(), 'PENDIENTE')";
         try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -30,7 +39,15 @@ public class DaoMulta {
         }
     }
 
-    // Listar Multas
+    /**
+     * Obtiene una lista de multas desde la base de datos, con opción de
+     * filtrado por estado. Realiza un JOIN con la tabla de clientes para
+     * obtener datos personales.
+     *
+     * @param estadoFiltro Estado por el cual filtrar ('TODAS', 'PENDIENTE',
+     * 'PAGADA', 'ANULADA').
+     * @return Lista de objetos Multa con la información recuperada.
+     */
     public List<Multa> listarMultas(String estadoFiltro) {
         List<Multa> lista = new ArrayList<>();
         String sql = "SELECT m.*, c.nombres, c.apellidos, c.cedula FROM multa m "
@@ -71,7 +88,13 @@ public class DaoMulta {
         return lista;
     }
 
-    // Pagar Multa
+    /**
+     * Actualiza el estado de una multa a 'PAGADA' y registra la fecha actual
+     * como fecha de pago.
+     *
+     * @param idMulta ID único de la multa a pagar.
+     * @return true si la actualización fue exitosa, false en caso contrario.
+     */
     public boolean pagarMulta(int idMulta) {
         String sql = "UPDATE multa SET estado = 'PAGADA', fechaPago = NOW() WHERE id = ?";
         try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -83,7 +106,12 @@ public class DaoMulta {
         }
     }
 
-    // Anular Multa
+    /**
+     * Realiza el borrado lógico de una multa cambiando su estado a 'ANULADA'.
+     *
+     * @param idMulta ID único de la multa a anular.
+     * @return true si la anulación fue exitosa, false en caso contrario.
+     */
     public boolean anularMulta(int idMulta) {
         String sql = "UPDATE multa SET estado = 'ANULADA' WHERE id = ?";
         try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -95,7 +123,16 @@ public class DaoMulta {
         }
     }
 
-    // Modificar Multa
+    /**
+     * Modifica el monto y el motivo de una multa existente, siempre y cuando
+     * esté en estado 'PENDIENTE'.
+     *
+     * @param idMulta ID único de la multa a modificar.
+     * @param nuevoMonto Nuevo valor monetario de la multa.
+     * @param nuevoMotivo Nueva descripción del motivo.
+     * @return true si la modificación fue exitosa, false si falló o si la multa
+     * no estaba pendiente.
+     */
     public boolean modificarMulta(int idMulta, double nuevoMonto, String nuevoMotivo) {
         String sql = "UPDATE multa SET monto = ?, motivo = ? WHERE id = ? AND estado = 'PENDIENTE'";
         try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -109,6 +146,12 @@ public class DaoMulta {
         }
     }
 
+    /**
+     * Consulta los préstamos asociados a un cliente específico.
+     *
+     * @param idCliente ID del cliente del cual se buscan los préstamos.
+     * @return Lista de Strings con el formato "ID - Fecha: YYYY-MM-DD".
+     */
     public List<String> obtenerPrestamosCliente(int idCliente) {
         List<String> prestamos = new ArrayList<>();
         String sql = "SELECT id, fechaPrestamo FROM prestamo WHERE idCliente = ?";

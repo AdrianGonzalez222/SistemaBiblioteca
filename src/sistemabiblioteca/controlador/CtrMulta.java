@@ -1,10 +1,13 @@
 package sistemabiblioteca.controlador;
 
+import java.util.Collections;
 import java.util.List;
 import sistemabiblioteca.dato.DaoMulta;
 import sistemabiblioteca.modelo.Multa;
 
 /**
+ * Controlador encargado de la lógica de negocio del módulo de Multas. Gestiona
+ * el registro, listado, pago y anulación de sanciones.
  *
  * @author Aguilar Villafuerte Daniel Mateo
  */
@@ -12,16 +15,28 @@ public class CtrMulta {
 
     private final DaoMulta daoMulta;
 
+    /**
+     * Constructor que inicializa el objeto de acceso a datos (DAO).
+     */
     public CtrMulta() {
         this.daoMulta = new DaoMulta();
     }
 
+    /**
+     * Registra una nueva multa en el sistema validando los datos de entrada.
+     *
+     * @param clienteStr Cadena con el ID y nombre del cliente.
+     * @param prestamoStr Cadena con el ID del préstamo.
+     * @param montoStr Monto de la multa en formato texto.
+     * @param motivo Descripción del motivo de la multa.
+     * @return Mensaje indicando el éxito o el error de la operación.
+     */
     public String registrarMulta(String clienteStr, String prestamoStr, String montoStr, String motivo) {
         try {
-            if (clienteStr == null || clienteStr.equals("Seleccione")) {
+            if (clienteStr == null || "Seleccione".equals(clienteStr)) {
                 return "ERROR: Seleccione un cliente";
             }
-            if (prestamoStr == null || prestamoStr.equals("Seleccione")) {
+            if (prestamoStr == null || "Seleccione".equals(prestamoStr)) {
                 return "ERROR: Seleccione un préstamo";
             }
 
@@ -51,6 +66,12 @@ public class CtrMulta {
         }
     }
 
+    /**
+     * Obtiene la lista de multas filtrada por estado para mostrar en la tabla.
+     *
+     * @param estado Estado por el cual filtrar (TODAS, PENDIENTE, etc).
+     * @return Matriz de objetos con los datos de las multas.
+     */
     public Object[][] listarMultas(String estado) {
         List<Multa> lista = daoMulta.listarMultas(estado);
         Object[][] datos = new Object[lista.size()][8];
@@ -69,6 +90,12 @@ public class CtrMulta {
         return datos;
     }
 
+    /**
+     * Registra el pago de una multa pendiente.
+     *
+     * @param idMultaStr ID de la multa a pagar.
+     * @return Mensaje de éxito o error.
+     */
     public String procesarPago(String idMultaStr) {
         int id = Integer.parseInt(idMultaStr);
         if (daoMulta.pagarMulta(id)) {
@@ -77,6 +104,12 @@ public class CtrMulta {
         return "ERROR al registrar el pago";
     }
 
+    /**
+     * Realiza la anulación lógica de una multa pendiente.
+     *
+     * @param idMultaStr ID de la multa a anular.
+     * @return Mensaje de éxito o error.
+     */
     public String anularMulta(String idMultaStr) {
         int id = Integer.parseInt(idMultaStr);
         if (daoMulta.anularMulta(id)) {
@@ -85,6 +118,14 @@ public class CtrMulta {
         return "ERROR al anular la multa";
     }
 
+    /**
+     * Modifica el monto y motivo de una multa existente.
+     *
+     * @param idMultaStr ID de la multa a modificar.
+     * @param montoStr Nuevo monto.
+     * @param motivo Nuevo motivo.
+     * @return Mensaje de éxito o error.
+     */
     public String modificarMulta(String idMultaStr, String montoStr, String motivo) {
         try {
             int id = Integer.parseInt(idMultaStr);
@@ -102,9 +143,15 @@ public class CtrMulta {
         }
     }
 
+    /**
+     * Obtiene la lista de préstamos asociados a un cliente específico.
+     *
+     * @param clienteStr Cadena que contiene el ID del cliente seleccionado.
+     * @return Lista de Strings con la información de los préstamos.
+     */
     public List<String> cargarPrestamos(String clienteStr) {
-        if (clienteStr == null || clienteStr.equals("Seleccione")) {
-            return null;
+        if (clienteStr == null || "Seleccione".equals(clienteStr)) {
+            return Collections.emptyList();
         }
         int idCliente = Integer.parseInt(clienteStr.split(" - ")[0]);
         return daoMulta.obtenerPrestamosCliente(idCliente);
