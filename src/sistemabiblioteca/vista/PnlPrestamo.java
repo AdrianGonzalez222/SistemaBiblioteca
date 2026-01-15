@@ -445,7 +445,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
         });
 
         lblFechaPrestamo.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblFechaPrestamo.setText("Fecha de Prestamo");
+        lblFechaPrestamo.setText("Fecha de Vencimiento");
 
         tblClientes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
