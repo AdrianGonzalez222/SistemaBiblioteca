@@ -127,6 +127,43 @@ public class DaoCliente {
     }
 
     /**
+     * Verifica si un cliente tiene préstamos activos o multas sin pagar según
+     * el esquema de la base de datos.
+     */
+    public boolean tienePendientes(int idCliente) {
+        // Consultas basadas en los nombres exactos de tus columnas
+        String sqlPrestamos = "SELECT COUNT(*) FROM prestamo WHERE idCliente = ? AND estado = 'PENDIENTE'";
+        String sqlMultas = "SELECT COUNT(*) FROM multa WHERE idCliente = ? AND estado = 'PENDIENTE'";
+
+        try (Connection conn = ConexionDB.obtenerConexion()) {
+
+            // 1. Revisar préstamos pendientes
+            try (PreparedStatement psP = conn.prepareStatement(sqlPrestamos)) {
+                psP.setInt(1, idCliente);
+                try (ResultSet rsP = psP.executeQuery()) {
+                    if (rsP.next() && rsP.getInt(1) > 0) {
+                        return true;
+                    }
+                }
+            }
+
+            // 2. Revisar multas pendientes
+            try (PreparedStatement psM = conn.prepareStatement(sqlMultas)) {
+                psM.setInt(1, idCliente);
+                try (ResultSet rsM = psM.executeQuery()) {
+                    if (rsM.next() && rsM.getInt(1) > 0) {
+                        return true;
+                    }
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Error al validar deudas del cliente: " + e.getMessage());
+        }
+        return false;
+    }
+
+    /**
      * Realiza el borrado lógico o restauración de un cliente cambiando su campo 'estado'.
      *
      * @param id ID del cliente a modificar.
@@ -134,24 +171,26 @@ public class DaoCliente {
      * @return true si el cambio de estado fue exitoso.
      */
     public boolean eliminarCliente(int id, boolean estado) {
-        boolean update = false;
-        String sql = "UPDATE cliente SET estado = ? WHERE id = ?";
+        // Si se intenta dar de baja (estado = false), verificamos impedimentos
+        if (!estado) {
+            if (tienePendientes(id)) {
+                System.out.println("No se puede desactivar: El cliente tiene préstamos o multas pendientes.");
+                return false;
+            }
+        }
 
+        String sql = "UPDATE cliente SET estado = ? WHERE id = ?";
         try (Connection conn = ConexionDB.obtenerConexion(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setBoolean(1, estado);
             ps.setInt(2, id);
 
-            int fila = ps.executeUpdate();
-            if (fila > 0) {
-                update = true;
-                System.out.println("Cliente actualizado el estado. ID:" + id + ", Estado:" + estado);
-            }
+            return ps.executeUpdate() > 0;
+
         } catch (SQLException e) {
             System.err.println("Error al actualizar estado del cliente: " + e.getMessage());
-            e.printStackTrace();
+            return false;
         }
-        return update;
     }
 
     /**
@@ -183,7 +222,7 @@ public class DaoCliente {
      * Se utiliza para validar duplicados antes de guardar o actualizar.
      *
      * @param cedula El número de cédula a verificar.
-     * @param id El ID del cliente actual (en caso de actualización, para excluirse a sí mismo). 
+     * @param id El ID del cliente actual (en caso de actualización, para excluirse a sí mismo).
      * Enviar 0 si es un registro nuevo.
      * @return true si la cédula ya existe, false si está disponible.
      */
