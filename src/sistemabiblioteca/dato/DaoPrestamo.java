@@ -112,6 +112,21 @@ public class DaoPrestamo {
         }
     }
 
+    public boolean actualizarFechaVencimiento(int idPrestamo, java.sql.Date nuevaFecha) {
+    String sql = "UPDATE prestamo SET fechaVencimiento = ? WHERE id = ?";
+    try (Connection conn = ConexionDB.obtenerConexion(); 
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        
+        ps.setDate(1, nuevaFecha);
+        ps.setInt(2, idPrestamo);
+        
+        return ps.executeUpdate() > 0;
+    } catch (SQLException e) {
+        System.err.println("Error al ampliar plazo: " + e.getMessage());
+        return false;
+    }
+}
+    
     /**
      * Finaliza un préstamo (Devolución) mediante una TRANSACCIÓN.
      * <p>Pasos:</p>

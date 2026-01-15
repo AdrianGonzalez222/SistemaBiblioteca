@@ -113,6 +113,25 @@ public class CtrPrestamo {
         }
     }
 
+    public String ampliarPlazo(int idPrestamo, LocalDate nuevaFecha) {
+        // Validación 1: Fecha nula
+        if (nuevaFecha == null) {
+            return "ERROR --> DEBE SELECCIONAR UNA NUEVA FECHA";
+        }
+        // Validación 2: Fecha debe ser mayor a hoy
+        if (!nuevaFecha.isAfter(LocalDate.now())) {
+            return "ERROR --> LA NUEVA FECHA DEBE SER MAYOR A LA ACTUAL";
+        }
+
+        // Convertir LocalDate a SQL Date
+        java.sql.Date fechaSql = java.sql.Date.valueOf(nuevaFecha);
+
+        if (daoPrestamo.actualizarFechaVencimiento(idPrestamo, fechaSql)) {
+            return "PLAZO ACTUALIZADO EXITOSAMENTE";
+        } else {
+            return "ERROR --> NO SE PUDO ACTUALIZAR EN BASE DE DATOS";
+        }
+    }
     /**
      * Finaliza el ciclo de vida de un préstamo (Devolución).
      * <p>
@@ -163,8 +182,8 @@ public class CtrPrestamo {
 
         if (clientes != null) {
             for (Object[] cliente : clientes) {
-                // Formato: "ID - CEDULA - NOMBRES"
-                modelo.addElement(cliente[0].toString() + " - " + cliente[1].toString() + " - " + cliente[2].toString());
+                // Formato: "CEDULA - NOMBRES"
+                modelo.addElement(cliente[1].toString() + " - " + cliente[2].toString());
             }
         }
         return modelo;

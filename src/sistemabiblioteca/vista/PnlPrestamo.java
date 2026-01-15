@@ -2,6 +2,7 @@ package sistemabiblioteca.vista;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Date;
 import javax.swing.JOptionPane;
 import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
@@ -43,6 +44,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
         dtcFechaVencimiento.setDateFormatString("yyyy-MM-dd");
         dtcFechaPrestamo.setDateFormatString("yyyy-MM-dd");
 
+        dtcFechaPrestamo.setDate(new Date());
         // Combo Multa
         cmbMulta.removeAllItems();
         cmbMulta.addItem("NO APLICA");
@@ -237,6 +239,7 @@ public class PnlPrestamo extends javax.swing.JPanel {
         jScrollPane4 = new javax.swing.JScrollPane();
         tblLibrosConsultar = new javax.swing.JTable();
         btnFinalizarPrestamo = new javax.swing.JButton();
+        btnAmpliar = new javax.swing.JButton();
 
         setPreferredSize(new java.awt.Dimension(662, 565));
 
@@ -502,6 +505,13 @@ public class PnlPrestamo extends javax.swing.JPanel {
             }
         });
 
+        btnAmpliar.setText("Ampliar");
+        btnAmpliar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAmpliarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout pnlConsultaPrestamoLayout = new javax.swing.GroupLayout(pnlConsultaPrestamo);
         pnlConsultaPrestamo.setLayout(pnlConsultaPrestamoLayout);
         pnlConsultaPrestamoLayout.setHorizontalGroup(
@@ -535,7 +545,10 @@ public class PnlPrestamo extends javax.swing.JPanel {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(pnlConsultaPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblFechaPrestamo, javax.swing.GroupLayout.PREFERRED_SIZE, 138, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(dtcFechaPrestamo, javax.swing.GroupLayout.PREFERRED_SIZE, 149, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addGroup(pnlConsultaPrestamoLayout.createSequentialGroup()
+                                .addComponent(dtcFechaPrestamo, javax.swing.GroupLayout.PREFERRED_SIZE, 149, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnAmpliar)))))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         pnlConsultaPrestamoLayout.setVerticalGroup(
@@ -548,7 +561,9 @@ public class PnlPrestamo extends javax.swing.JPanel {
                     .addGroup(pnlConsultaPrestamoLayout.createSequentialGroup()
                         .addComponent(lblFechaPrestamo, javax.swing.GroupLayout.PREFERRED_SIZE, 21, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(dtcFechaPrestamo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(pnlConsultaPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(dtcFechaPrestamo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnAmpliar)))
                     .addGroup(pnlConsultaPrestamoLayout.createSequentialGroup()
                         .addGroup(pnlConsultaPrestamoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(rbCedulaConsultar)
@@ -766,36 +781,124 @@ public class PnlPrestamo extends javax.swing.JPanel {
      * Carga los detalles (libros) del préstamo seleccionado en la tabla inferior.
      */
     private void tblClientesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblClientesMouseClicked
-        int filaSel = tblClientes.getSelectedRow();
-        if (filaSel == -1) {
+        // 1. Verificar selección
+        int fila = tblClientes.getSelectedRow();
+        if (fila == -1) {
             return;
         }
 
-        int filaModelo = tblClientes.convertRowIndexToModel(filaSel);
-        long idPrestamo = Long.parseLong(tblClientes.getModel().getValueAt(filaModelo, 0).toString());
+        try {
+            // --- A. OBTENER ID DEL PRÉSTAMO ---
+            // (Convertimos índice visual a modelo por si hay filtros activados)
+            int filaModelo = tblClientes.convertRowIndexToModel(fila);
+            String idStr = tblClientes.getModel().getValueAt(filaModelo, 0).toString();
+            long idPrestamo = Long.parseLong(idStr);
 
-        // 1. Limpiar tabla de detalles
-        DefaultTableModel modeloDetalle = (DefaultTableModel) tblLibrosConsultar.getModel();
-        modeloDetalle.setRowCount(0);
-        cmbMulta.setSelectedIndex(0);
+            // --- B. CARGAR DETALLES (LIBROS) EN LA TABLA CORRECTA ---
+            // CORRECCIÓN: Usamos 'tblLibrosConsultar', no 'tblLibroPrestar'
+            DefaultTableModel modeloDetalles = (DefaultTableModel) tblLibrosConsultar.getModel();
+            modeloDetalles.setRowCount(0); // Limpiar tabla
 
-        // 2. Pedir datos al controlador
-        Object[][] detalles = ctrPrestamo.listaDetallesPrestamo(idPrestamo);
+            // Llamar al controlador
+            Object[][] detalles = ctrPrestamo.listaDetallesPrestamo(idPrestamo);
 
-        // 3. Llenar tabla
-        if (detalles != null) {
-            for (Object[] fila : detalles) {
-                modeloDetalle.addRow(fila);
+            // Llenar tabla
+            if (detalles != null) {
+                for (Object[] det : detalles) {
+                    modeloDetalles.addRow(det);
+                }
             }
+
+            // --- C. CARGAR FECHA EN EL CALENDARIO ---
+            // Usamos la columna 4 (Fecha Vencimiento) para mostrarla en el calendario
+            // Columna 4 según tu modelo: [0]ID, [1]Cedula, [2]Nombre, [3]F.Prestamo, [4]F.Vencimiento
+            Object valorFecha = tblClientes.getModel().getValueAt(filaModelo, 4); 
+
+            if (valorFecha != null) {
+                java.util.Date fechaConvertida = null;
+                if (valorFecha instanceof String) {
+                    try {
+                        fechaConvertida = java.sql.Date.valueOf(valorFecha.toString());
+                    } catch (Exception e) {}
+                } else if (valorFecha instanceof java.util.Date) {
+                    fechaConvertida = (java.util.Date) valorFecha;
+                } else if (valorFecha instanceof java.time.LocalDate) {
+                    // Conversión extra por si tu modelo guarda LocalDates
+                    java.time.LocalDate ld = (java.time.LocalDate) valorFecha;
+                    fechaConvertida = java.sql.Date.valueOf(ld);
+                }
+
+                if (fechaConvertida != null) {
+                    dtcFechaPrestamo.setDate(fechaConvertida);
+                }
+            }
+
+            // --- D. HABILITAR INTERFAZ ---
+            // Mostrar botones, combo de multa y la tabla de abajo
+            setDetallesVisible(true);
+
+        } catch (Exception e) {
+            System.err.println("Error al cargar préstamo: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }//GEN-LAST:event_tblClientesMouseClicked
+
+    private void btnAmpliarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAmpliarActionPerformed
+        // 1. Validar que haya una fila seleccionada
+        int fila = tblClientes.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Primero debe seleccionar un préstamo pendiente de la tabla.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            return;
         }
 
-        // 4. ¡MOSTRAR LOS COMPONENTES!
-        setDetallesVisible(true);
-    }//GEN-LAST:event_tblClientesMouseClicked
+        try {
+            // 2. Obtener el ID del préstamo (Columna 0, aunque esté oculta)
+            String idStr = tblClientes.getValueAt(fila, 0).toString();
+            int idPrestamo = Integer.parseInt(idStr);
+
+            // 3. Validar que se haya escogido una fecha en el calendario
+            if (dtcFechaPrestamo.getDate() == null) {
+                JOptionPane.showMessageDialog(this, "Seleccione una nueva fecha en el calendario.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // 4. Convertir la fecha del JDateChooser (Date) a LocalDate (que usa tu controlador)
+            java.time.LocalDate nuevaFecha = dtcFechaPrestamo.getDate().toInstant()
+                    .atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+
+            // 5. Llamar al controlador para guardar
+            // (Asegúrate de haber agregado el método 'ampliarPlazo' en CtrPrestamo como te indiqué antes)
+            String mensaje = ctrPrestamo.ampliarPlazo(idPrestamo, nuevaFecha);
+
+            // 6. Mostrar resultado
+            if (mensaje.contains("EXITO") || mensaje.contains("CORRECTAMENTE")) {
+                JOptionPane.showMessageDialog(this, mensaje, "Éxito", JOptionPane.INFORMATION_MESSAGE);
+
+                // 7. Refrescar la tabla para ver el cambio
+                cargarDatosIniciales(); 
+
+                // NOTA: Al cargar datos, se pierde la selección.
+                // Es normal que se oculten los botones de abajo. 
+                // Limpiamos el calendario para el siguiente uso.
+                dtcFechaPrestamo.setDate(null);
+
+            } else {
+                // Si hubo error (ej. fecha pasada), mostramos error y NO recargamos la tabla
+                JOptionPane.showMessageDialog(this, mensaje, "Error", JOptionPane.ERROR_MESSAGE);
+            }
+
+        } catch (NumberFormatException e) {
+            System.err.println("Error al leer ID: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Error general en botón ampliar: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }//GEN-LAST:event_btnAmpliarActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAgregarLibro;
+    private javax.swing.JButton btnAmpliar;
     private javax.swing.JButton btnFinalizarPrestamo;
     private javax.swing.JButton btnLimpiar;
     private javax.swing.JButton btnQuitarLibro;
