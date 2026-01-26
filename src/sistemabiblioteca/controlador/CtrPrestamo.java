@@ -183,7 +183,7 @@ public class CtrPrestamo {
         if (clientes != null) {
             for (Object[] cliente : clientes) {
                 // Formato: "CEDULA - NOMBRES"
-                modelo.addElement(cliente[1].toString() + " - " + cliente[2].toString());
+                modelo.addElement(cliente[0].toString() + " - " + cliente[1].toString() + " - " + cliente[2].toString());
             }
         }
         return modelo;
